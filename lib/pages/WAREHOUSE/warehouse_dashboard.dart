@@ -1,3 +1,4 @@
+import 'package:beposoft/pages/ACCOUNTS/my_monthly_salary_page.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -1159,7 +1160,10 @@ static const List<String> warehouseDashboardStatuses = [
 
         final double cardHeight = isVerySmallPhone ? 185 : 200;
 
-        final List<Widget> dashboardCards = [];
+        final List<Widget> dashboardCards = [
+          const _WarehouseAttendanceCard(),
+          const _DashboardSalaryCard(),
+        ];
 
         final Map<String, int> todayCountMap = {};
         final Map<String, int> allCountMap = {};
@@ -1301,6 +1305,12 @@ static const List<String> warehouseDashboardStatuses = [
 
           final String? groupType =
               item['groupType']?.toString();
+
+          // These cards already occupy the first row of the main grid.
+          if (groupType == 'myAttendanceCalendar' ||
+              groupType == 'myMonthlySalary') {
+            continue;
+          }
 
           if (groupType != null && groupType.isNotEmpty) {
             if (groupType == 'reports') {
@@ -2795,6 +2805,18 @@ Widget _buildReportsCard({
   List<Map<String, dynamic>> _getFrontMenuItems() {
     return [
       {
+        'title': 'My Attendance',
+        'icon': Icons.calendar_month_outlined,
+        'groupType': 'myAttendanceCalendar',
+        'keywords': 'my attendance calendar present absent current month',
+      },
+      {
+        'title': 'My Salary',
+        'icon': Icons.account_balance_wallet_outlined,
+        'groupType': 'myMonthlySalary',
+        'keywords': 'salary monthly payroll final deductions leave full day half day paid leave',
+      },
+      {
         'title': 'GRV',
         'icon': Icons.assignment_return_outlined,
         'keywords': 'grv create new grv grvs list return',
@@ -2973,6 +2995,13 @@ Widget _buildReportsCard({
             final String? groupType =
                 item['groupType']?.toString();
 
+            if (groupType == 'myAttendanceCalendar') {
+              return const _WarehouseAttendanceCard();
+            }
+            if (groupType == 'myMonthlySalary') {
+              return const _DashboardSalaryCard();
+            }
+
             if (groupType != null &&
                 groupType.isNotEmpty) {
               if (groupType == 'reports') {
@@ -3141,6 +3170,13 @@ Widget _buildReportsCard({
 
             final String? groupType =
                 item['groupType']?.toString();
+
+            if (groupType == 'myAttendanceCalendar') {
+              return const _WarehouseAttendanceCard();
+            }
+            if (groupType == 'myMonthlySalary') {
+              return const _DashboardSalaryCard();
+            }
 
             if (groupType != null &&
                 groupType.isNotEmpty) {
@@ -5304,6 +5340,782 @@ Row(
           ],
         ),
       ),
+    );
+  }
+}
+
+class _WarehouseAttendanceCard extends StatefulWidget {
+  const _WarehouseAttendanceCard();
+
+  @override
+  State<_WarehouseAttendanceCard> createState() => _WarehouseAttendanceCardState();
+}
+
+class _WarehouseAttendanceCardState extends State<_WarehouseAttendanceCard>
+    with WidgetsBindingObserver {
+  Map<String, String> myAttendanceByDate = {};
+  bool isMyAttendanceLoading = true;
+  bool myAttendanceFailed = false;
+  bool _attendanceRequestBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    fetchMyAttendanceDetails();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) fetchMyAttendanceDetails();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<String?> getTokenFromPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('token');
+  }
+
+  @override
+  Widget build(BuildContext context) => _buildMyAttendanceCalendarCard();
+
+  Future<void> fetchMyAttendanceDetails() async {
+    if (!mounted || _attendanceRequestBusy) return;
+    _attendanceRequestBusy = true;
+    setState(() {
+      isMyAttendanceLoading = true;
+      myAttendanceFailed = false;
+    });
+    try {
+      final token = await getTokenFromPrefs();
+      if (token == null || token.trim().isEmpty)
+        throw Exception('Login required');
+      final response = await http.get(
+        Uri.parse('$api/api/staff/attendance/my/details/'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json'
+        },
+      ).timeout(const Duration(seconds: 30));
+      if (response.statusCode != 200)
+        throw Exception('Attendance request failed');
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map ||
+          decoded['status'] != 'success' ||
+          decoded['data'] is! List) {
+        throw Exception('Invalid attendance response');
+      }
+      final statuses = <String, String>{};
+      final newestIds = <String, int>{};
+      for (final row in decoded['data'] as List) {
+        if (row is! Map) throw Exception('Invalid attendance record');
+        final date =
+            DateTime.tryParse(row['attendance_date']?.toString() ?? '');
+        if (date == null) continue;
+        final key = DateFormat('yyyy-MM-dd').format(date);
+        final id = int.tryParse(row['id']?.toString() ?? '') ?? 0;
+        if (newestIds.containsKey(key) && newestIds[key]! >= id) continue;
+        newestIds[key] = id;
+        statuses[key] = row['status']?.toString().trim().toLowerCase() ?? '';
+      }
+      if (!mounted) return;
+      setState(() => myAttendanceByDate = statuses);
+    } catch (error) {
+      debugPrint('MY ATTENDANCE ERROR: $error');
+      if (mounted) setState(() => myAttendanceFailed = true);
+    } finally {
+      _attendanceRequestBusy = false;
+      if (mounted) setState(() => isMyAttendanceLoading = false);
+    }
+  }
+
+  Widget _buildMyAttendanceCalendarCard() {
+    final now = DateTime.now();
+    final month = DateFormat('MMM').format(now);
+    final first = DateTime(now.year, now.month, 1);
+    final days = DateTime(now.year, now.month + 1, 0).day;
+    final offset = first.weekday - 1;
+    final rows = ((offset + days) / 7).ceil();
+    const sundayBlue = Color(0xFF134D99);
+    const saturdayBlue = Color(0xFF91C9F2);
+    const pink = Color(0xFFEB4899);
+    Widget legend(Color color, String label) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                    color: color, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(width: 3),
+            Text(label,
+                style: const TextStyle(color: Colors.black87, fontSize: 7)),
+          ],
+        );
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF56AFFF), Color(0xFF2C74FF)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: InkWell(
+          onTap: () async {
+            await Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => StaffSelfAttendanceScreen(),
+                ));
+            if (!mounted) return;
+            await fetchMyAttendanceDetails();
+          },
+          child: LayoutBuilder(builder: (context, constraints) {
+            // A minimum design canvas keeps every label and all six calendar
+            // rows inside the card, including on narrow screens.
+            final designWidth =
+                constraints.maxWidth < 220 ? 220.0 : constraints.maxWidth;
+            final designHeight =
+                constraints.maxHeight < 280 ? 280.0 : constraints.maxHeight;
+            return FittedBox(
+              fit: BoxFit.fill,
+              child: SizedBox(
+                width: designWidth,
+                height: designHeight,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(children: [
+                    Row(children: [
+                      Expanded(
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text('$month Attendance',
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800)))),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                            color: const Color(0xFFBFDDFB),
+                            borderRadius: BorderRadius.circular(8)),
+                        child: Text(month,
+                            style: const TextStyle(
+                                color: Color(0xFF154776),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800)),
+                      ),
+                    ]),
+                    const SizedBox(height: 7),
+                    FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                            'Attendance tracking • ${DateFormat('MMMM yyyy').format(now)}',
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500))),
+                    const SizedBox(height: 10),
+                    Expanded(
+                        child: Container(
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black.withOpacity(0.12),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3))
+                          ]),
+                      padding: const EdgeInsets.all(8),
+                      child: Column(children: [
+                        const SizedBox(height: 5),
+                        Row(
+                            children: [
+                          'Mon',
+                          'Tue',
+                          'Wed',
+                          'Thu',
+                          'Fri',
+                          'Sat',
+                          'Sun'
+                        ]
+                                .map((day) => Expanded(
+                                    child: Center(
+                                        child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(day,
+                                                style: const TextStyle(
+                                                    color: Color(0xFF355A7A),
+                                                    fontSize: 10,
+                                                    fontWeight:
+                                                        FontWeight.w700))))))
+                                .toList()),
+                        const SizedBox(height: 10),
+                        Expanded(
+                            child: isMyAttendanceLoading
+                                ? const Center(
+                                    child: SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2)))
+                                : myAttendanceFailed
+                                    ? Center(
+                                        child: TextButton(
+                                            onPressed: fetchMyAttendanceDetails,
+                                            child:
+                                                const Text('Retry attendance')))
+                                    : Column(
+                                        children: List.generate(
+                                            rows,
+                                            (week) => Expanded(
+                                                  child: Row(
+                                                      children: List.generate(7,
+                                                          (column) {
+                                                    final day = week * 7 +
+                                                        column -
+                                                        offset +
+                                                        1;
+                                                    final valid =
+                                                        day >= 1 && day <= days;
+                                                    final date = DateTime(
+                                                        now.year,
+                                                        now.month,
+                                                        day);
+                                                    final status = valid
+                                                        ? myAttendanceByDate[
+                                                            DateFormat(
+                                                                    'yyyy-MM-dd')
+                                                                .format(date)]
+                                                        : null;
+                                                    final today =
+                                                        valid && day == now.day;
+                                                    final absent =
+                                                        status == 'absent';
+                                                    final sunday = valid &&
+                                                        date.weekday ==
+                                                            DateTime.sunday;
+                                                    final saturday = valid &&
+                                                        date.weekday ==
+                                                            DateTime.saturday;
+                                                    final background = !valid
+                                                        ? const Color(
+                                                            0xFFF8F8F8)
+                                                        : today
+                                                            ? pink
+                                                            : absent
+                                                                ? Colors.black
+                                                                : sunday
+                                                                    ? sundayBlue
+                                                                    : saturday
+                                                                        ? saturdayBlue
+                                                                        : Colors
+                                                                            .white;
+                                                    final foreground = today ||
+                                                            absent ||
+                                                            sunday
+                                                        ? Colors.white
+                                                        : saturday
+                                                            ? sundayBlue
+                                                            : Colors.black;
+                                                    return Expanded(
+                                                        child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              2),
+                                                      child: Tooltip(
+                                                        message: valid
+                                                            ? '${DateFormat('dd MMM yyyy').format(date)}: ${status ?? 'No attendance record'}'
+                                                            : '',
+                                                        child: Container(
+                                                          width:
+                                                              double.infinity,
+                                                          height:
+                                                              double.infinity,
+                                                          alignment:
+                                                              Alignment.center,
+                                                          decoration: BoxDecoration(
+                                                              color: background,
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          7),
+                                                              border: Border.all(
+                                                                  color: const Color(
+                                                                      0xFFF0F0F0),
+                                                                  width: 0.5),
+                                                              boxShadow: [
+                                                                BoxShadow(
+                                                                    color: Colors
+                                                                        .black
+                                                                        .withOpacity(valid
+                                                                            ? 0.14
+                                                                            : 0.04),
+                                                                    blurRadius:
+                                                                        3,
+                                                                    offset:
+                                                                        const Offset(
+                                                                            0,
+                                                                            2))
+                                                              ]),
+                                                          child: valid
+                                                              ? FittedBox(
+                                                                  fit: BoxFit
+                                                                      .scaleDown,
+                                                                  child: Padding(
+                                                                      padding:
+                                                                          const EdgeInsets
+                                                                              .all(
+                                                                              2),
+                                                                      child: Text(
+                                                                          '$day',
+                                                                          style: TextStyle(
+                                                                              color: foreground,
+                                                                              fontSize: 17,
+                                                                              fontWeight: FontWeight.w800))))
+                                                              : null,
+                                                        ),
+                                                      ),
+                                                    ));
+                                                  })),
+                                                )))),
+                        const SizedBox(height: 12),
+                        FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(children: [
+                              legend(Colors.black, 'Absent'),
+                              const SizedBox(width: 9),
+                              legend(pink, 'Today'),
+                              const SizedBox(width: 9),
+                              legend(saturdayBlue, 'Saturday'),
+                              const SizedBox(width: 9),
+                              legend(sundayBlue, 'Sunday'),
+                            ])),
+                        const SizedBox(height: 4),
+                      ]),
+                    )),
+                  ]),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+}
+
+class _DashboardSalaryCard extends StatefulWidget {
+  const _DashboardSalaryCard();
+
+  @override
+  State<_DashboardSalaryCard> createState() => _DashboardSalaryCardState();
+}
+
+class _DashboardSalaryCardState extends State<_DashboardSalaryCard>
+    with WidgetsBindingObserver {
+  final http.Client _client = http.Client();
+  final NumberFormat _money = NumberFormat.currency(
+    locale: 'en_IN', symbol: '₹', decimalDigits: 2,
+  );
+  final NumberFormat _days = NumberFormat('0.##', 'en_IN');
+  Map<String, dynamic>? _salary;
+  bool _loading = true;
+  String? _error;
+  int _request = 0;
+  DateTime _period = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  @override
+  void dispose() {
+    _request++;
+    WidgetsBinding.instance.removeObserver(this);
+    _client.close();
+    super.dispose();
+  }
+
+  String _value(String field, {bool money = false}) {
+    final number = num.tryParse('${_salary?[field] ?? ''}');
+    if (number == null || !number.isFinite) return '—';
+    return money ? _money.format(number) : _days.format(number);
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    final request = ++_request;
+    final now = DateTime.now();
+    setState(() {
+      _period = DateTime(now.year, now.month);
+      _loading = true;
+      _error = null;
+      _salary = null;
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted || request != _request) return;
+      final token = prefs.getString('token')?.trim() ?? '';
+      if (token.isEmpty) throw Exception('Please log in again.');
+      final base = api.toString().replaceFirst(RegExp(r'/+$'), '');
+      final root = base.endsWith('/api') ? base : '$base/api';
+      final response = await _client.get(
+        Uri.parse('$root/staff/my/monthly/salary/').replace(queryParameters: {
+          'month': '${now.month}', 'year': '${now.year}',
+        }),
+        headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+      ).timeout(const Duration(seconds: 30));
+      if (!mounted || request != _request) return;
+      if (response.statusCode == 401) throw Exception('Please log in again.');
+      if (response.statusCode == 403) throw Exception('Salary access restricted.');
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || body is! Map ||
+          body['status'] != 'success' || body['data'] is! List) {
+        throw Exception('Unable to load salary.');
+      }
+      final rows = (body['data'] as List).whereType<Map>().where((row) =>
+        int.tryParse('${row['month']}') == now.month &&
+        int.tryParse('${row['year']}') == now.year).toList();
+      if (rows.length > 1) throw Exception('Multiple records. Open salary details.');
+      setState(() => _salary = rows.isEmpty ? null : Map<String, dynamic>.from(rows.first));
+    } catch (_) {
+      if (mounted && request == _request) {
+        setState(() => _error = 'Unable to load salary. Tap Retry.');
+      }
+    } finally {
+      if (mounted && request == _request) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _openDetails() async {
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => const MyMonthlySalaryPage(),
+    ));
+    if (mounted) await _load();
+  }
+
+  final Map<String, bool> dashboardCardExpanded = {};
+
+  Widget _buildDashboardLineItem({
+    required String title,
+    required String value,
+    IconData? icon,
+    bool isGreen = false,
+  }) {
+    return Container(
+      width: double.infinity,
+      height: 26,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      decoration: BoxDecoration(
+        color: isGreen ? Colors.green : Colors.white.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isGreen
+              ? Colors.white.withOpacity(0.35)
+              : Colors.white.withOpacity(0.22),
+        ),
+      ),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(
+              icon,
+              color: Colors.white,
+              size: 14,
+            ),
+            const SizedBox(width: 6),
+          ],
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.88),
+                fontSize: 11,
+                fontWeight: isGreen ? FontWeight.w800 : FontWeight.w600,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (value.isNotEmpty)
+            Text(
+              value,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: isGreen ? FontWeight.w900 : FontWeight.w800,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSalaryDashboardCard({
+    required String title,
+    required String value,
+    required List<dynamic> lines,
+    required VoidCallback onTap,
+    String valueLabel = "",
+    Widget? bottom,
+    bool enableSeeMore = false,
+    double bottomTopSpacing = 8,
+    double titleBottomSpacing = 8,
+    bool greenValueTab = false,
+  }) {
+    final bool isExpanded = dashboardCardExpanded[title] ?? false;
+
+    final bool canExpand = enableSeeMore && lines.length > 1;
+
+    final List<dynamic> displayLines = canExpand
+        ? isExpanded
+            ? lines
+            : lines.take(1).toList()
+        : lines;
+
+    Widget buildLine(dynamic line) {
+      if (line is Widget) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(
+              minHeight: 32,
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 8,
+              vertical: 6,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.14),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.22),
+              ),
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: line,
+            ),
+          ),
+        );
+      }
+
+      final String text = line?.toString() ?? '';
+      final List<String> parts = text.split(':');
+
+      final String titleText =
+          parts.length > 1 ? parts.first.trim() : text.trim();
+
+      final String valueText =
+          parts.length > 1 ? parts.sublist(1).join(':').trim() : '';
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: _buildDashboardLineItem(
+          title: titleText,
+          value: valueText,
+        ),
+      );
+    }
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: const LinearGradient(
+              colors: [
+                Color(0xFF56AFFF),
+                Color(0xFF2C74FF),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF2C74FF).withOpacity(0.28),
+                blurRadius: 12,
+                spreadRadius: 1,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(11),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          height: 1.25,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: titleBottomSpacing),
+                const SizedBox(height: 5),
+                if (value.isNotEmpty) ...[
+                  Container(
+                    width: double.infinity,
+                    height: 32,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: greenValueTab ? 9 : 0,
+                    ),
+                    decoration: greenValueTab
+                        ? BoxDecoration(
+                            color: Colors.green,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.35),
+                            ),
+                          )
+                        : null,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          valueLabel.isNotEmpty
+                              ? "$valueLabel - $value"
+                              : value,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                ],
+                Expanded(
+                  child: SingleChildScrollView(
+                    primary: false,
+                    physics: const ClampingScrollPhysics(),
+                    padding: const EdgeInsets.only(
+                      bottom: 4,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ...displayLines.map(buildLine),
+                        if (bottom != null) ...[
+                          if (bottomTopSpacing > 0)
+                            SizedBox(height: bottomTopSpacing),
+                          bottom,
+                        ],
+                        if (canExpand)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: InkWell(
+                              onTap: () {
+                                setState(() {
+                                  dashboardCardExpanded[title] = !isExpanded;
+                                });
+                              },
+                              borderRadius: BorderRadius.circular(8),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 6,
+                                ),
+                                child: Text(
+                                  isExpanded ? "See less" : "See more",
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _salaryCard(String title, String value, List<String> lines, VoidCallback onTap) =>
+      _buildSalaryDashboardCard(
+        title: title, value: value, valueLabel: 'Final',
+        greenValueTab: true, lines: lines, onTap: onTap,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final title = 'My Salary • ${DateFormat('MMM yyyy').format(_period)}';
+    if (_loading) {
+      return _salaryCard(title, 'Loading…',
+        ['Fetching current month salary'], () { _openDetails(); });
+    }
+    if (_error != null) {
+      return _salaryCard(title, 'Unavailable',
+        ['Could not load salary', 'Tap to view salary details'], () { _openDetails(); });
+    }
+    if (_salary == null) {
+      return _salaryCard(title, 'Not available',
+        ['No salary record this month', 'Tap to view previous months'],
+        () { _openDetails(); });
+    }
+    return _salaryCard(
+      title,
+      _value('final_salary', money: true),
+      [
+        'Deducted: ${_value('total_deductions', money: true)}',
+        'Full / Half days: ${_value('absent')} / ${_value('half_day')}',
+        'Paid leave used: ${_value('paid_leave_used')}',
+      ],
+      () { _openDetails(); },
     );
   }
 }

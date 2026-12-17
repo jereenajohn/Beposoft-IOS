@@ -98,8 +98,10 @@ class _AllLocalPurchaseOrderScreenState
   }
 
   double _toDouble(dynamic value) {
-    if (value is num) return value.toDouble();
-    return double.tryParse(value?.toString() ?? '') ?? 0;
+    final number = value is num
+        ? value.toDouble()
+        : double.tryParse(value?.toString() ?? '') ?? 0;
+    return number.isFinite ? number : 0;
   }
 
   Future<void> _loadCurrentDepartment() async {
@@ -320,6 +322,8 @@ class _AllLocalPurchaseOrderScreenState
                 'product_description':
                     item['product_description']?.toString() ?? '',
                 'quantity': _toInt(item['quantity']) ?? 0,
+                'unit': item['unit']?.toString() ?? '',
+                'rate': item['rate'],
                 'amount': item['amount'],
               };
             }).toList();
@@ -400,6 +404,8 @@ class _AllLocalPurchaseOrderScreenState
           item['product'],
           item['product_description'],
           item['quantity'],
+          item['unit'],
+          item['rate'],
           item['amount'],
         ].join(' ');
       }).join(' ');
@@ -503,7 +509,9 @@ class _AllLocalPurchaseOrderScreenState
                     '',
             'quantity':
                 _toInt(item['quantity']) ?? 0,
-            'amount': item['amount'],
+            'unit': item['unit']?.toString() ?? '',
+                'rate': item['rate'],
+                'amount': item['amount'],
           };
         }).toList(),
       };
@@ -553,6 +561,9 @@ class _AllLocalPurchaseOrderScreenState
             'product_description':
                 item['product_description']?.toString().trim() ?? '',
             'quantity': _toInt(item['quantity']) ?? 0,
+            'unit': (item['unit']?.toString().trim() ?? '').isEmpty
+                ? null : item['unit'].toString().trim(),
+            if (item['rate'] != null) 'rate': item['rate'],
             'amount': item['amount'] == null ||
                     item['amount'].toString().trim().isEmpty
                 ? null
@@ -1403,7 +1414,18 @@ class _AllLocalPurchaseOrderScreenState
                   )
                 else
                   ...rawItems.whereType<Map>().map(_buildItemCard),
-                if (totalAmount > 0) ...[
+                if (rawItems.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      'Total quantity: ${rawItems.whereType<Map>().fold<int>(0, (sum, item) => sum + (_toInt(item['quantity']) ?? 0))}',
+                      style: const TextStyle(
+                        color: textSecondary, fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                if (rawItems.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Container(
                     width: double.infinity,
@@ -1421,7 +1443,7 @@ class _AllLocalPurchaseOrderScreenState
                     child: Row(
                       children: [
                         const Text(
-                          'Total item amount',
+                          'Grand total',
                           style: TextStyle(
                             color: Color(0xFF1E40AF),
                             fontSize: 12,
@@ -1833,9 +1855,18 @@ class _AllLocalPurchaseOrderScreenState
                       label: 'Qty $quantity',
                     ),
                     _itemTag(
+                      icon: Icons.straighten_outlined,
+                      label: 'Unit: ${(item['unit']?.toString().trim() ?? '').isEmpty ? '—' : item['unit']}',
+                    ),
+                    _itemTag(
+                      icon: Icons.sell_outlined,
+                      label: item['rate'] == null || item['rate'].toString().trim().isEmpty
+                          ? 'Rate: —' : 'Rate: ${_formatAmount(item['rate'])}',
+                    ),
+                    _itemTag(
                       icon: Icons.currency_rupee_rounded,
                       label: hasAmount
-                          ? _formatAmount(item['amount'])
+                          ? 'Amount: ${_formatAmount(item['amount'])}'
                           : 'Amount not added',
                     ),
                   ],
@@ -2000,7 +2031,9 @@ class _AllLocalPurchaseOrderScreenState
         'product_description':
             item['product_description']?.toString() ?? '',
         'quantity': _toInt(item['quantity']) ?? 0,
-        'amount': item['amount'],
+        'unit': item['unit']?.toString() ?? '',
+                'rate': item['rate'],
+                'amount': item['amount'],
         'amount_controller': TextEditingController(
           text: item['amount']?.toString() ?? '',
         ),
@@ -2617,6 +2650,9 @@ class _AllLocalPurchaseOrderScreenState
                                                 hint: 'Enter amount',
                                                 icon: Icons
                                                     .currency_rupee_rounded,
+                                              ).copyWith(
+                                                helperText: 'Unit: ${(item['unit']?.toString().trim() ?? '').isEmpty ? '—' : item['unit']} • Rate: ${item['rate'] == null ? '—' : _formatAmount(item['rate'])}',
+                                                helperMaxLines: 2,
                                               ),
                                               validator: (value) {
                                                 final amount =

@@ -4260,6 +4260,7 @@ void dispose() {
                 //         MaterialPageRoute(builder: (context) => CallLog()));
                 //   },
                 // ),
+            
                 _buildDropdownTile(context, 'Proforma Invoice', [
                   'New Proforma Invoice',
                   'Proforma Invoice List',
@@ -4298,6 +4299,14 @@ void dispose() {
                 Divider(),
                 Text("Others"),
                 Divider(),
+                          _buildDropdownTile(context, 'International Purchase', [
+                  'Create Purchase',
+                  'Pending Purchases',
+                  'Confirmed Purchases',
+                  'Approved Purchases',
+                  'Rejected Purchases',
+                  
+                ]),
                 _buildDropdownTile(context, 'Purchase', [
                   'Product List',
                   'Purchase request',

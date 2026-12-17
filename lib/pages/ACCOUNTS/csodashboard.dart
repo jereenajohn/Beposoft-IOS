@@ -3216,7 +3216,14 @@ class _cso_dashboardState extends State<cso_dashboard>
               await fetchInboxMailCount();
             },
           ),
-
+      _buildDropdownTile(context, 'International Purchase', [
+                  'Create Purchase',
+                  'Pending Purchases',
+                  'Confirmed Purchases',
+                  'Approved Purchases',
+                  'Rejected Purchases',
+                  
+                ]),
           _buildDropdownTile(context, 'Reports', [
             'Sales Report Summary',
             'Sales Report',

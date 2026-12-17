@@ -23,11 +23,22 @@ class LpoItem {
   String product;
   String description;
   int quantity;
+  String unit;
+  String rate;
+
+  int get rateInPaise {
+    final value = double.tryParse(rate) ?? 0;
+    return value.isFinite && value >= 0 ? (value * 100).round() : 0;
+  }
+  int get amountInPaise => quantity * rateInPaise;
+  String get amount => (amountInPaise / 100).toStringAsFixed(2);
 
   LpoItem({
     this.product = '',
     this.description = '',
     this.quantity = 1,
+    this.unit = '',
+    this.rate = '', 
   });
 
   factory LpoItem.fromJson(Map<String, dynamic> json) {
@@ -35,6 +46,8 @@ class LpoItem {
       product: json['product']?.toString() ?? '',
       description: json['product_description']?.toString() ?? '',
       quantity: int.tryParse(json['quantity']?.toString() ?? '') ?? 1,
+      unit: json['unit']?.toString() ?? '',
+      rate: json['rate']?.toString() ?? '',
     );
   }
 
@@ -43,6 +56,9 @@ class LpoItem {
       'product': product.trim(),
       'product_description': description.trim(),
       'quantity': quantity,
+      'unit': unit.trim().isEmpty ? null : unit.trim(),
+      'rate': (rateInPaise / 100).toStringAsFixed(2),
+      'amount': amount,
     };
   }
 }
@@ -416,6 +432,10 @@ class _LocalPurchaseOrderScreenState extends State<LocalPurchaseOrderScreen> {
                   'product': item['product']?.toString() ?? '',
                   'description': item['product_description']?.toString() ?? '',
                   'quantity': _toInt(item['quantity']) ?? 0,
+                  'unit': item['unit']?.toString() ?? '',
+                  'rate': item['rate']?.toString() ?? '0.00',
+                  'amount': item['amount']?.toString() ??
+                      LpoItem.fromJson(Map<String, dynamic>.from(item)).amount,
                 };
               }).toList(),
             };
@@ -613,6 +633,7 @@ class _LocalPurchaseOrderScreenState extends State<LocalPurchaseOrderScreen> {
   }
 
   Future<void> saveLpo() async {
+    if (isSaving || !mounted) return;
     FocusScope.of(context).unfocus();
 
     if (!(formKey.currentState?.validate() ?? false)) {
@@ -1111,7 +1132,7 @@ class _LocalPurchaseOrderScreenState extends State<LocalPurchaseOrderScreen> {
                               ),
                             ),
                             Text(
-                              'Product, description and quantity',
+                              'Product, unit, quantity, rate and amount',
                               style: TextStyle(
                                 color: textSecondary,
                                 fontSize: 11,
@@ -1129,6 +1150,26 @@ class _LocalPurchaseOrderScreenState extends State<LocalPurchaseOrderScreen> {
                   ),
                   const SizedBox(height: 10),
                   ...List.generate(items.length, _buildItemEditor),
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(13),
+                    decoration: BoxDecoration(
+                      color: muted,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: border),
+                    ),
+                    child: Wrap(
+                      spacing: 20, runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      children: [
+                        Text('Total quantity: ${items.fold<int>(0, (sum, item) => sum + item.quantity)}',
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                        Text('Grand total: ₹ ${(items.fold<int>(0, (sum, item) => sum + item.amountInPaise) / 100).toStringAsFixed(2)}',
+                          style: const TextStyle(color: primary, fontWeight: FontWeight.w800)),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
@@ -1259,7 +1300,7 @@ class _LocalPurchaseOrderScreenState extends State<LocalPurchaseOrderScreen> {
                   ),
                 ),
                 IconButton(
-                  onPressed: isSaving ? null : () => removeItem(index),
+                  onPressed: isSaving || items.length == 1 ? null : () => removeItem(index),
                   icon: const Icon(
                     Icons.delete_outline,
                     color: Color(0xFFDC2626),
@@ -1298,11 +1339,23 @@ class _LocalPurchaseOrderScreenState extends State<LocalPurchaseOrderScreen> {
             ),
             const SizedBox(height: 12),
             TextFormField(
+              initialValue: item.unit,
+              enabled: !isSaving,
+              maxLength: 50,
+              onChanged: (value) => item.unit = value,
+              validator: (value) => (value?.trim().length ?? 0) > 50
+                  ? 'Unit must be 50 characters or fewer' : null,
+              decoration: _decoration(
+                'Unit', 'Optional, e.g. NOS, PCS, KG', Icons.straighten_outlined,
+              ).copyWith(counterText: ''),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
               initialValue: item.quantity.toString(),
               enabled: !isSaving,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (value) => item.quantity = int.tryParse(value) ?? 0,
+              onChanged: (value) => setState(() => item.quantity = int.tryParse(value) ?? 0),
               validator: (value) {
                 if ((int.tryParse(value ?? '') ?? 0) <= 0) {
                   return 'Enter a valid quantity';
@@ -1314,6 +1367,37 @@ class _LocalPurchaseOrderScreenState extends State<LocalPurchaseOrderScreen> {
                 'Enter quantity',
                 Icons.numbers_rounded,
               ),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              initialValue: item.rate,
+              enabled: !isSaving,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                TextInputFormatter.withFunction((oldValue, newValue) =>
+                  RegExp(r'^\d*(?:\.\d{0,2})?$').hasMatch(newValue.text)
+                      ? newValue : oldValue),
+              ],
+              onChanged: (value) => setState(() => item.rate = value),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) return null;
+                final rate = double.tryParse(value);
+                if (rate == null || !rate.isFinite || rate < 0) {
+                  return 'Enter a valid non-negative rate';
+                }
+                return null;
+              },
+              decoration: _decoration(
+                'Rate (₹)', 'Enter rate', Icons.currency_rupee,
+              ),
+            ),
+            const SizedBox(height: 12),
+            InputDecorator(
+              decoration: _decoration(
+                'Amount (₹)', 'Calculated amount', Icons.calculate_outlined,
+              ),
+              child: Text(item.amount,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
           ],
         ),
@@ -1767,6 +1851,10 @@ class _LocalPurchaseOrderScreenState extends State<LocalPurchaseOrderScreen> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
+                Text(
+                  'Rate: ₹ ${item['rate'] ?? '0.00'} • Amount: ₹ ${item['amount'] ?? '0.00'}',
+                  style: const TextStyle(color: textSecondary, fontSize: 11),
+                ),
                 if (description.trim().isNotEmpty)
                   Text(
                     description,
@@ -1787,7 +1875,7 @@ class _LocalPurchaseOrderScreenState extends State<LocalPurchaseOrderScreen> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              'Qty $quantity',
+              'Qty $quantity${(item['unit']?.toString() ?? '').isEmpty ? '' : ' ${item['unit']}'}',
               style: const TextStyle(
                 color: Color(0xFF1D4ED8),
                 fontSize: 11,

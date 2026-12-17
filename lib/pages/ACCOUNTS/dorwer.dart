@@ -12,14 +12,20 @@ import 'package:beposoft/pages/ACCOUNTS/add_bank.dart';
 import 'package:beposoft/pages/ACCOUNTS/add_commission_receipt.dart';
 import 'package:beposoft/pages/ACCOUNTS/add_credit_note.dart';
 import 'package:beposoft/pages/ACCOUNTS/add_self_attendance.dart';
+import 'package:beposoft/pages/ACCOUNTS/approved_international_purchase_page.dart';
+import 'package:beposoft/pages/ACCOUNTS/confirmed_international_purchase_page.dart';
 import 'package:beposoft/pages/ACCOUNTS/cso_order_list.dart';
 import 'package:beposoft/pages/ACCOUNTS/cso_sales_report_summary.dart';
 import 'package:beposoft/pages/ACCOUNTS/cso_staff.dart';
 import 'package:beposoft/pages/ACCOUNTS/dailyproductcategorywisecyclingskating.dart';
+import 'package:beposoft/pages/ACCOUNTS/international_purchase_page.dart';
 import 'package:beposoft/pages/ACCOUNTS/ordercomparison_report.dart';
 import 'package:beposoft/pages/ACCOUNTS/other_receipts.dart';
+import 'package:beposoft/pages/ACCOUNTS/pending_international_purchase_page.dart';
 import 'package:beposoft/pages/ACCOUNTS/product_rack_usability_page.dart';
 import 'package:beposoft/pages/ACCOUNTS/proforma_list_payment_slips.dart';
+import 'package:beposoft/pages/ACCOUNTS/rack_wise_product_report_page.dart';
+import 'package:beposoft/pages/ACCOUNTS/rejected_international_purchase_page.dart';
 import 'package:beposoft/pages/ACCOUNTS/sales_point_ranking_page.dart';
 import 'package:beposoft/pages/ACCOUNTS/staff_complete_report_page.dart';
 import 'package:beposoft/pages/ACCOUNTS/staff_exit_form_list.dart';
@@ -144,6 +150,54 @@ class drower {
       BuildContext context, String option) async {
     // Navigate to the selected page based on the option
     switch (option) {
+
+       case 'Create Purchase':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => InternationalPurchasePage(),
+          ),
+        );
+        break;
+
+          case 'Pending Purchases':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PendingInternationalPurchasePage(),
+          ),
+        );
+        break;  case 'Confirmed Purchases':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ConfirmedInternationalPurchasePage(),
+          ),
+        );
+        break;  case 'Approved Purchases':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ApprovedInternationalPurchasePage(),
+          ),
+        );
+        break;  case 'Rejected Purchases':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => RejectedInternationalPurchasePage(),
+          ),
+        );
+        break;
+
+        case 'Rack Wise Product Report':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => RackWiseProductReportPage(),
+          ),
+        );
+        break;
       case 'Add Point System':
         Navigator.push(
           context,

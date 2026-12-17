@@ -1,4 +1,6 @@
 import 'package:beposoft/pages/ACCOUNTS/company_gst_report_page.dart';
+import 'package:beposoft/pages/ACCOUNTS/international_purchase_page.dart';
+import 'package:beposoft/pages/ACCOUNTS/my_monthly_salary_page.dart';
 import 'package:beposoft/pages/ACCOUNTS/sales_point_ranking_page.dart';
 import 'package:beposoft/pages/ACCOUNTS/teamsales_pointsandranking_page.dart';
 import 'package:beposoft/pages/ADMIN/dgm_page.dart';
@@ -1766,6 +1768,15 @@ class _admin_dashboardState extends State<admin_dashboard>
                             builder: (context) => EmployeeLeaveFormPage()));
                   },
                 ),
+                   ListTile(
+                  title: Text('Monthly Salary Report'),
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => MyMonthlySalaryPage()));
+                  },
+                ),
                 // ListTile(
                 //   leading: Icon(Icons.person),
                 //   title: Text('Point System'),
@@ -1898,6 +1909,16 @@ class _admin_dashboardState extends State<admin_dashboard>
                   'Purchase request List',
                   'Product Add',
                 ]),
+
+                     _buildDropdownTile(context, 'International Purchase', [
+                  'Create Purchase',
+                  'Pending Purchases',
+                  'Confirmed Purchases',
+                  'Approved Purchases',
+                  'Rejected Purchases',
+                  
+                ]),
+
                 _buildDropdownTile(context, 'Expence', [
                   'Add Expence',
                   'Expence List',
@@ -1914,7 +1935,18 @@ class _admin_dashboardState extends State<admin_dashboard>
 
                 _buildDropdownTile(context, 'Daily Sales Reports',
                     ['Add Team', 'Team wise Report']),
-
+  ListTile(
+                  leading: Icon(Icons.dashboard),
+                  title: Text('International Purchase Order'),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const InternationalPurchasePage(),
+                      ),
+                    );
+                  },
+                ),
                 ListTile(
                   leading: Icon(Icons.dashboard),
                   title: Text('Local Purchase Order'),
@@ -2358,6 +2390,7 @@ class _admin_dashboardState extends State<admin_dashboard>
                   'Customer Complete Report',
                   'Staff Complete Report',
                   'GST Report',
+                  'Rack Wise Product Report',
                   // 'All Division Product Sale Report',
                   // 'Cycling & Skating Monthly Excel',
                   // 'Cycling & Skating Daily Excel',
@@ -2501,6 +2534,16 @@ class _admin_dashboardState extends State<admin_dashboard>
                     mainAxisExtent: 185,
                     children: [
                       _buildMyAttendanceCalendarCard(),
+                      _DashboardSalaryCard(
+                        cardBuilder: (title, value, lines, onTap) => _buildDashboardCard(
+                          title: title,
+                          value: value,
+                          valueLabel: 'Final',
+                          greenValueTab: true,
+                          lines: lines,
+                          onTap: onTap,
+                        ),
+                      ),
                       _buildSalesGridCard(),
                       _buildLogisticsGridCard(),
                       _buildCompanyGridCard(),
@@ -5166,4 +5209,136 @@ class _FinanceMessage extends StatelessWidget {
           ),
         ]),
       );
+}
+
+/// Current-month payroll summary for the authenticated dashboard user.
+class _DashboardSalaryCard extends StatefulWidget {
+  const _DashboardSalaryCard({required this.cardBuilder});
+
+  final Widget Function(
+    String title, String value, List<String> lines, VoidCallback onTap,
+  ) cardBuilder;
+
+  @override
+  State<_DashboardSalaryCard> createState() => _DashboardSalaryCardState();
+}
+
+class _DashboardSalaryCardState extends State<_DashboardSalaryCard>
+    with WidgetsBindingObserver {
+  final http.Client _client = http.Client();
+  final NumberFormat _money = NumberFormat.currency(
+    locale: 'en_IN', symbol: '₹', decimalDigits: 2,
+  );
+  final NumberFormat _days = NumberFormat('0.##', 'en_IN');
+  Map<String, dynamic>? _salary;
+  bool _loading = true;
+  String? _error;
+  int _request = 0;
+  DateTime _period = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  @override
+  void dispose() {
+    _request++;
+    WidgetsBinding.instance.removeObserver(this);
+    _client.close();
+    super.dispose();
+  }
+
+  String _value(String field, {bool money = false}) {
+    final number = num.tryParse('${_salary?[field] ?? ''}');
+    if (number == null || !number.isFinite) return '—';
+    return money ? _money.format(number) : _days.format(number);
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    final request = ++_request;
+    final now = DateTime.now();
+    setState(() {
+      _period = DateTime(now.year, now.month);
+      _loading = true;
+      _error = null;
+      _salary = null;
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted || request != _request) return;
+      final token = prefs.getString('token')?.trim() ?? '';
+      if (token.isEmpty) throw Exception('Please log in again.');
+      final base = api.toString().replaceFirst(RegExp(r'/+$'), '');
+      final root = base.endsWith('/api') ? base : '$base/api';
+      final response = await _client.get(
+        Uri.parse('$root/staff/my/monthly/salary/').replace(queryParameters: {
+          'month': '${now.month}', 'year': '${now.year}',
+        }),
+        headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+      ).timeout(const Duration(seconds: 30));
+      if (!mounted || request != _request) return;
+      if (response.statusCode == 401) throw Exception('Please log in again.');
+      if (response.statusCode == 403) throw Exception('Salary access restricted.');
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || body is! Map ||
+          body['status'] != 'success' || body['data'] is! List) {
+        throw Exception('Unable to load salary.');
+      }
+      final rows = (body['data'] as List).whereType<Map>().where((row) =>
+        int.tryParse('${row['month']}') == now.month &&
+        int.tryParse('${row['year']}') == now.year).toList();
+      if (rows.length > 1) throw Exception('Multiple records. Open salary details.');
+      setState(() => _salary = rows.isEmpty ? null : Map<String, dynamic>.from(rows.first));
+    } catch (_) {
+      if (mounted && request == _request) {
+        setState(() => _error = 'Unable to load salary. Tap Retry.');
+      }
+    } finally {
+      if (mounted && request == _request) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _openDetails() async {
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => const MyMonthlySalaryPage(),
+    ));
+    if (mounted) await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = 'My Salary • ${DateFormat('MMM yyyy').format(_period)}';
+    if (_loading) {
+      return widget.cardBuilder(title, 'Loading…',
+        ['Fetching current month salary'], () { _openDetails(); });
+    }
+    if (_error != null) {
+      return widget.cardBuilder(title, 'Unavailable',
+        ['Could not load salary', 'Tap card to retry'], () { _load(); });
+    }
+    if (_salary == null) {
+      return widget.cardBuilder(title, 'Not available',
+        ['No salary record this month', 'Tap to view previous months'],
+        () { _openDetails(); });
+    }
+    return widget.cardBuilder(
+      title,
+      _value('final_salary', money: true),
+      [
+        'Deducted: ${_value('total_deductions', money: true)}',
+        'Full / Half days: ${_value('absent')} / ${_value('half_day')}',
+        'Paid leave used: ${_value('paid_leave_used')}',
+      ],
+      () { _openDetails(); },
+    );
+  }
 }

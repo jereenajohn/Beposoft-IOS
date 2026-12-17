@@ -1,4 +1,6 @@
 import 'package:beposoft/pages/ACCOUNTS/company_gst_report_page.dart';
+import 'package:beposoft/pages/ACCOUNTS/international_purchase_page.dart';
+import 'package:beposoft/pages/ACCOUNTS/my_monthly_salary_page.dart';
 import 'package:beposoft/pages/ACCOUNTS/sales_point_ranking_page.dart';
 import 'package:beposoft/pages/ADMIN/dgm_page.dart';
 import 'package:beposoft/pages/ADMIN/family_date_summary_page.dart';
@@ -464,21 +466,18 @@ class _admin_dashboardState extends State<dashboard>
           response.body,
         );
 
-        if (parsed is Map<String, dynamic> &&
-            parsed['status'] == 'success') {
-          final Map<String, dynamic> allOrders =
-              parsed['all_orders'] is Map
-                  ? Map<String, dynamic>.from(
-                      parsed['all_orders'],
-                    )
-                  : <String, dynamic>{};
+        if (parsed is Map<String, dynamic> && parsed['status'] == 'success') {
+          final Map<String, dynamic> allOrders = parsed['all_orders'] is Map
+              ? Map<String, dynamic>.from(
+                  parsed['all_orders'],
+                )
+              : <String, dynamic>{};
 
-          final Map<String, dynamic> todayOrders =
-              parsed['today_orders'] is Map
-                  ? Map<String, dynamic>.from(
-                      parsed['today_orders'],
-                    )
-                  : <String, dynamic>{};
+          final Map<String, dynamic> todayOrders = parsed['today_orders'] is Map
+              ? Map<String, dynamic>.from(
+                  parsed['today_orders'],
+                )
+              : <String, dynamic>{};
 
           final Map<String, dynamic> invoiceCreated =
               parsed['invoice_created'] is Map
@@ -599,9 +598,7 @@ class _admin_dashboardState extends State<dashboard>
             children: [
               Expanded(
                 child: _buildInfoCard(
-                  isMyOrderSummaryLoading
-                      ? '...'
-                      : myTotalBills.toString(),
+                  isMyOrderSummaryLoading ? '...' : myTotalBills.toString(),
                   'Total Bills',
                   0,
                 ),
@@ -635,9 +632,7 @@ class _admin_dashboardState extends State<dashboard>
             children: [
               Expanded(
                 child: _buildInfoCard(
-                  isMyOrderSummaryLoading
-                      ? '...'
-                      : myTodaysBills.toString(),
+                  isMyOrderSummaryLoading ? '...' : myTodaysBills.toString(),
                   'Today Bills',
                   0,
                 ),
@@ -1231,8 +1226,7 @@ class _admin_dashboardState extends State<dashboard>
   // ============================================================
 
   void _toggleBottomSearch() {
-    final bool shouldOpen =
-        !isBottomSearchOpen;
+    final bool shouldOpen = !isBottomSearchOpen;
 
     setState(() {
       isBottomSearchOpen = shouldOpen;
@@ -1245,26 +1239,21 @@ class _admin_dashboardState extends State<dashboard>
     });
 
     if (shouldOpen) {
-      WidgetsBinding.instance
-          .addPostFrameCallback(
+      WidgetsBinding.instance.addPostFrameCallback(
         (_) {
           if (!mounted) return;
 
-          dashboardSearchFocusNode
-              .requestFocus();
+          dashboardSearchFocusNode.requestFocus();
         },
       );
     } else {
-      dashboardSearchFocusNode
-          .unfocus();
+      dashboardSearchFocusNode.unfocus();
     }
   }
 
   void _closeBottomSearch() {
     if (!isBottomSearchOpen &&
-        dashboardSearchController
-            .text
-            .isEmpty &&
+        dashboardSearchController.text.isEmpty &&
         dashboardSearchQuery.isEmpty) {
       return;
     }
@@ -1290,8 +1279,7 @@ class _admin_dashboardState extends State<dashboard>
     await Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            const StaffMailPage(),
+        builder: (_) => const StaffMailPage(),
       ),
     );
 
@@ -1310,8 +1298,7 @@ class _admin_dashboardState extends State<dashboard>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            EditProfileScreen(),
+        builder: (_) => EditProfileScreen(),
       ),
     );
   }
@@ -1327,33 +1314,26 @@ class _admin_dashboardState extends State<dashboard>
       child: Material(
         color: Colors.white,
         elevation: 14,
-        shadowColor:
-            Colors.black.withOpacity(
+        shadowColor: Colors.black.withOpacity(
           0.10,
         ),
         child: Column(
-          mainAxisSize:
-              MainAxisSize.min,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: double.infinity,
               height: 68,
-              padding:
-                  const EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 horizontal: 8,
                 vertical: 7,
               ),
-              decoration:
-                  const BoxDecoration(
+              decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius:
-                    BorderRadius.only(
-                  topLeft:
-                      Radius.circular(
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(
                     26,
                   ),
-                  topRight:
-                      Radius.circular(
+                  topRight: Radius.circular(
                     26,
                   ),
                 ),
@@ -1361,185 +1341,133 @@ class _admin_dashboardState extends State<dashboard>
               child: Row(
                 children: [
                   Expanded(
-                    child:
-                        _buildBottomNavigationItem(
-                      icon:
-                          Icons.person_outline_rounded,
+                    child: _buildBottomNavigationItem(
+                      icon: Icons.person_outline_rounded,
                       label: 'Profile',
                       isSelected: false,
-                      onTap:
-                          _openBottomProfile,
+                      onTap: _openBottomProfile,
                     ),
                   ),
                   Expanded(
-                    child:
-                        _buildBottomNavigationItem(
-                      icon:
-                          Icons.mail_outline_rounded,
+                    child: _buildBottomNavigationItem(
+                      icon: Icons.mail_outline_rounded,
                       label: 'Mail',
                       isSelected: false,
-                      badgeCount:
-                          inboxMailCount,
+                      badgeCount: inboxMailCount,
                       onTap: () {
                         _openBottomMail();
                       },
                     ),
                   ),
                   Expanded(
-                    child:
-                        _buildBottomNavigationItem(
-                      icon:
-                          Icons.search_rounded,
+                    child: _buildBottomNavigationItem(
+                      icon: Icons.search_rounded,
                       label: 'Search',
-                      isSelected:
-                          isBottomSearchOpen,
-                      onTap:
-                          _toggleBottomSearch,
+                      isSelected: isBottomSearchOpen,
+                      onTap: _toggleBottomSearch,
                     ),
                   ),
                 ],
               ),
             ),
             AnimatedSwitcher(
-              duration:
-                  const Duration(
+              duration: const Duration(
                 milliseconds: 220,
               ),
-              switchInCurve:
-                  Curves.easeOutCubic,
-              switchOutCurve:
-                  Curves.easeInCubic,
-              child:
-                  isBottomSearchOpen
-                      ? Padding(
-                          key:
-                              const ValueKey<String>(
-                            'dashboard-search-open',
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: isBottomSearchOpen
+                  ? Padding(
+                      key: const ValueKey<String>(
+                        'dashboard-search-open',
+                      ),
+                      padding: const EdgeInsets.fromLTRB(
+                        12,
+                        9,
+                        12,
+                        4,
+                      ),
+                      child: Container(
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: const Color(
+                            0xFFF2F2F7,
                           ),
-                          padding:
-                              const EdgeInsets.fromLTRB(
-                            12,
-                            9,
-                            12,
-                            4,
+                          borderRadius: BorderRadius.circular(
+                            16,
                           ),
-                          child:
-                              Container(
-                            height: 48,
-                            decoration:
-                                BoxDecoration(
-                              color:
-                                  const Color(
-                                0xFFF2F2F7,
-                              ),
-                              borderRadius:
-                                  BorderRadius.circular(
-                                16,
-                              ),
-                              border:
-                                  Border.all(
-                                color:
-                                    const Color(
-                                  0xFFE5E5EA,
-                                ),
-                              ),
+                          border: Border.all(
+                            color: const Color(
+                              0xFFE5E5EA,
                             ),
-                            child:
-                                TextField(
-                              controller:
-                                  dashboardSearchController,
-                              focusNode:
-                                  dashboardSearchFocusNode,
-                              textInputAction:
-                                  TextInputAction.search,
-                              autocorrect:
-                                  false,
-                              enableSuggestions:
-                                  false,
-                              onChanged:
-                                  (String value) {
-                                setState(
-                                  () {
-                                    dashboardSearchQuery =
-                                        value;
-                                  },
-                                );
-                              },
-                              decoration:
-                                  InputDecoration(
-                                hintText:
-                                    'Search cards',
-                                hintStyle:
-                                    const TextStyle(
-                                  color:
-                                      Color(
-                                    0xFF8E8E93,
-                                  ),
-                                  fontSize:
-                                      15,
-                                  fontWeight:
-                                      FontWeight
-                                          .w400,
-                                ),
-                                prefixIcon:
-                                    const Icon(
-                                  Icons.search_rounded,
-                                  color:
-                                      Color(
-                                    0xFF8E8E93,
-                                  ),
-                                  size:
-                                      22,
-                                ),
-                                suffixIcon:
-                                    dashboardSearchQuery
-                                            .isNotEmpty
-                                        ? IconButton(
-                                            tooltip:
-                                                'Clear search',
-                                            onPressed:
-                                                () {
-                                              dashboardSearchController.clear();
-
-                                              setState(
-                                                () {
-                                                  dashboardSearchQuery =
-                                                      '';
-                                                },
-                                              );
-
-                                              dashboardSearchFocusNode.requestFocus();
-                                            },
-                                            icon:
-                                                const Icon(
-                                              Icons.cancel_rounded,
-                                              color: Color(
-                                                0xFF8E8E93,
-                                              ),
-                                              size:
-                                                  20,
-                                            ),
-                                          )
-                                        : null,
-                                border:
-                                    InputBorder.none,
-                                contentPadding:
-                                    const EdgeInsets.symmetric(
-                                  horizontal:
-                                      14,
-                                  vertical:
-                                      13,
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      : const SizedBox.shrink(
-                          key:
-                              ValueKey<String>(
-                            'dashboard-search-closed',
                           ),
                         ),
+                        child: TextField(
+                          controller: dashboardSearchController,
+                          focusNode: dashboardSearchFocusNode,
+                          textInputAction: TextInputAction.search,
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          onChanged: (String value) {
+                            setState(
+                              () {
+                                dashboardSearchQuery = value;
+                              },
+                            );
+                          },
+                          decoration: InputDecoration(
+                            hintText: 'Search cards',
+                            hintStyle: const TextStyle(
+                              color: Color(
+                                0xFF8E8E93,
+                              ),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
+                              color: Color(
+                                0xFF8E8E93,
+                              ),
+                              size: 22,
+                            ),
+                            suffixIcon: dashboardSearchQuery.isNotEmpty
+                                ? IconButton(
+                                    tooltip: 'Clear search',
+                                    onPressed: () {
+                                      dashboardSearchController.clear();
+
+                                      setState(
+                                        () {
+                                          dashboardSearchQuery = '';
+                                        },
+                                      );
+
+                                      dashboardSearchFocusNode.requestFocus();
+                                    },
+                                    icon: const Icon(
+                                      Icons.cancel_rounded,
+                                      color: Color(
+                                        0xFF8E8E93,
+                                      ),
+                                      size: 20,
+                                    ),
+                                  )
+                                : null,
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 13,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(
+                      key: ValueKey<String>(
+                        'dashboard-search-closed',
+                      ),
+                    ),
             ),
           ],
         ),
@@ -1554,57 +1482,48 @@ class _admin_dashboardState extends State<dashboard>
     required VoidCallback onTap,
     int badgeCount = 0,
   }) {
-    final Color foregroundColor =
-        isSelected
-            ? const Color(
-                0xFF2C74FF,
-              )
-            : const Color(
-                0xFF6B7280,
-              );
+    final Color foregroundColor = isSelected
+        ? const Color(
+            0xFF2C74FF,
+          )
+        : const Color(
+            0xFF6B7280,
+          );
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius:
-            BorderRadius.circular(
+        borderRadius: BorderRadius.circular(
           20,
         ),
         onTap: onTap,
         child: SizedBox(
           height: 54,
           child: Column(
-            mainAxisAlignment:
-                MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Stack(
                 clipBehavior: Clip.none,
                 children: [
                   AnimatedContainer(
-                    duration:
-                        const Duration(
-                      milliseconds:
-                          180,
+                    duration: const Duration(
+                      milliseconds: 180,
                     ),
                     width: 36,
                     height: 32,
-                    decoration:
-                        BoxDecoration(
-                      color:
-                          isSelected
-                              ? const Color(
-                                  0xFFEAF2FF,
-                                )
-                              : Colors.transparent,
-                      borderRadius:
-                          BorderRadius.circular(
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? const Color(
+                              0xFFEAF2FF,
+                            )
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(
                         12,
                       ),
                     ),
                     child: Icon(
                       icon,
-                      color:
-                          foregroundColor,
+                      color: foregroundColor,
                       size: 23,
                     ),
                   ),
@@ -1613,50 +1532,33 @@ class _admin_dashboardState extends State<dashboard>
                       right: -7,
                       top: -5,
                       child: Container(
-                        constraints:
-                            const BoxConstraints(
+                        constraints: const BoxConstraints(
                           minWidth: 18,
                           minHeight: 18,
                         ),
-                        padding:
-                            const EdgeInsets.symmetric(
-                          horizontal:
-                              5,
-                          vertical:
-                              2,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2,
                         ),
-                        decoration:
-                            BoxDecoration(
-                          color:
-                              const Color(
+                        decoration: BoxDecoration(
+                          color: const Color(
                             0xFFFF3B30,
                           ),
-                          borderRadius:
-                              BorderRadius.circular(
+                          borderRadius: BorderRadius.circular(
                             20,
                           ),
-                          border:
-                              Border.all(
-                            color:
-                                Colors.white,
+                          border: Border.all(
+                            color: Colors.white,
                             width: 1.5,
                           ),
                         ),
                         child: Text(
-                          badgeCount > 99
-                              ? '99+'
-                              : badgeCount
-                                  .toString(),
-                          textAlign:
-                              TextAlign.center,
-                          style:
-                              const TextStyle(
-                            color:
-                                Colors.white,
+                          badgeCount > 99 ? '99+' : badgeCount.toString(),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
                             fontSize: 9,
-                            fontWeight:
-                                FontWeight
-                                    .w800,
+                            fontWeight: FontWeight.w800,
                             height: 1.1,
                           ),
                         ),
@@ -1670,16 +1572,11 @@ class _admin_dashboardState extends State<dashboard>
               Text(
                 label,
                 maxLines: 1,
-                overflow:
-                    TextOverflow.ellipsis,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color:
-                      foregroundColor,
+                  color: foregroundColor,
                   fontSize: 10.5,
-                  fontWeight:
-                      isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w600,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 ),
               ),
             ],
@@ -1688,7 +1585,6 @@ class _admin_dashboardState extends State<dashboard>
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -1721,8 +1617,7 @@ class _admin_dashboardState extends State<dashboard>
             ),
           ],
         ),
-        bottomNavigationBar:
-            _buildModernBottomNavigationBar(),
+        bottomNavigationBar: _buildModernBottomNavigationBar(),
         drawer: Drawer(
           backgroundColor: Colors.white,
           child: Container(
@@ -1768,7 +1663,7 @@ class _admin_dashboardState extends State<dashboard>
                     // Navigate to the Settings page or perform any other action
                   },
                 ),
-                  ListTile(
+                ListTile(
                   leading: Icon(Icons.person),
                   title: Text('Vehicle Management'),
                   onTap: () {
@@ -1858,28 +1753,38 @@ class _admin_dashboardState extends State<dashboard>
                             builder: (context) => EmployeeLeaveFormPage()));
                   },
                 ),
-      //  ListTile(
-      //             leading: Icon(Icons.person),
-      //             title: Text('Point System'),
-      //             onTap: () {
-      //               Navigator.push(
-      //                   context,
-      //                   MaterialPageRoute(
-      //                       builder: (context) => ProductPointSystemPage()));
-      //               // Navigate to the Settings page or perform any other action
-      //             },
-      //           ),
-      //                 ListTile(
-      //               leading: Icon(Icons.person),
-      //               title: Text('Point System List'),
-      //               onTap: () {
-      //                 Navigator.push(
-      //                     context,
-      //                     MaterialPageRoute(
-      //                         builder: (context) => SalesPointRankingPage()));
-      //                 // Navigate to the Settings page or perform any other action
-      //               },
-      //             ),
+
+                  ListTile(
+                  title: Text('Monthly Salary Report'),
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => MyMonthlySalaryPage()));
+                  },
+                ),
+                //  ListTile(
+                //             leading: Icon(Icons.person),
+                //             title: Text('Point System'),
+                //             onTap: () {
+                //               Navigator.push(
+                //                   context,
+                //                   MaterialPageRoute(
+                //                       builder: (context) => ProductPointSystemPage()));
+                //               // Navigate to the Settings page or perform any other action
+                //             },
+                //           ),
+                //                 ListTile(
+                //               leading: Icon(Icons.person),
+                //               title: Text('Point System List'),
+                //               onTap: () {
+                //                 Navigator.push(
+                //                     context,
+                //                     MaterialPageRoute(
+                //                         builder: (context) => SalesPointRankingPage()));
+                //                 // Navigate to the Settings page or perform any other action
+                //               },
+                //             ),
                 ListTile(
                   title: const Text('Send Mail'),
                   onTap: () async {
@@ -1927,39 +1832,39 @@ class _admin_dashboardState extends State<dashboard>
                   'Proforma Invoice List (Payment-Slips)',
                   'Rejected Proforma Invoice List',
                 ]),
-                    _buildDropdownTile( 
-                context,
-                'Delivery Note',
-                [
-                  'Delivery Order (DO)',
-                  'Delivery Order(Printed)',
-                  'Delivery Order(Pending For Packing)',
-                  'Packed For Delivery(PFD)',
-                  'Out For Delivery(OFD)',
-                  'Return From Delivery (RFD)',
-                  'Delivery Order(Shipped)',
-                  'Daily Goods Movement',
-                ],
-              ),
-                  _buildDropdownTile(context, 'Orders', [
-                    // 'New Orders',
-                    'Orders List',
-                    'Waiting For Approval',
-                    'Invoice Approved',
-                    'Pre Booked',
-                    'Waiting For Confirmation',
-                    'DO(Delivery Order)',
-                    'Printed',
-                    'Pending For Packing',
-                    // 'Packing Under Progress',
-                    'PFD (Packed For Delivery)',
-                     'OFD (Out For Delivery)',
-                     'Return From Delivery',
-                    'Shipped',
-                    'Invoice Rejected'
-                  ]),
+                _buildDropdownTile(
+                  context,
+                  'Delivery Note',
+                  [
+                    'Delivery Order (DO)',
+                    'Delivery Order(Printed)',
+                    'Delivery Order(Pending For Packing)',
+                    'Packed For Delivery(PFD)',
+                    'Out For Delivery(OFD)',
+                    'Return From Delivery (RFD)',
+                    'Delivery Order(Shipped)',
+                    'Daily Goods Movement',
+                  ],
+                ),
+                _buildDropdownTile(context, 'Orders', [
+                  // 'New Orders',
+                  'Orders List',
+                  'Waiting For Approval',
+                  'Invoice Approved',
+                  'Pre Booked',
+                  'Waiting For Confirmation',
+                  'DO(Delivery Order)',
+                  'Printed',
+                  'Pending For Packing',
+                  // 'Packing Under Progress',
+                  'PFD (Packed For Delivery)',
+                  'OFD (Out For Delivery)',
+                  'Return From Delivery',
+                  'Shipped',
+                  'Invoice Rejected'
+                ]),
 
-                 _buildDropdownTile(context, 'Point System', [
+                _buildDropdownTile(context, 'Point System', [
                   'Add Point System',
                   'Point System List',
                   'Point System Excel',
@@ -1973,6 +1878,14 @@ class _admin_dashboardState extends State<dashboard>
                   'Purchase request List',
                   'Product Add',
                 ]),
+                       _buildDropdownTile(context, 'International Purchase', [
+                  'Create Purchase',
+                  'Pending Purchases',
+                  'Confirmed Purchases',
+                  'Approved Purchases',
+                  'Rejected Purchases',
+                  
+                ]),
                 _buildDropdownTile(context, 'Expence', [
                   'Add Expence',
                   'Expence List',
@@ -1984,29 +1897,39 @@ class _admin_dashboardState extends State<dashboard>
                     ['Add Transfer', 'Transfer List']),
                 _buildDropdownTile(context, 'Daily Sales Reports',
                     ['Add Team Members', 'Add Team', 'Team wise Report']),
-
-                           ListTile(
-                    leading: Icon(Icons.dashboard),
-                    title: Text('Local Purchase Order'),
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) =>
-                                  LocalPurchaseOrderScreen()));
-                    },
-                  ),
-              ListTile(
-                    leading: Icon(Icons.dashboard),
-                    title: Text('All Local Purchase Orders'),
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) =>
-                                  AllLocalPurchaseOrderScreen()));
-                    },
-                  ),
+                ListTile(
+                  leading: Icon(Icons.dashboard),
+                  title: Text('International Purchase Order'),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const InternationalPurchasePage(),
+                      ),
+                    );
+                  },
+                ),
+                ListTile( 
+                  leading: Icon(Icons.dashboard),
+                  title: Text('Local Purchase Order'),
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => LocalPurchaseOrderScreen()));
+                  },
+                ),
+                ListTile(
+                  leading: Icon(Icons.dashboard),
+                  title: Text('All Local Purchase Orders'),
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                AllLocalPurchaseOrderScreen()));
+                  },
+                ),
                 // if (isManager)
                 //   ListTile(
                 //     title: Text('Add Attendance Department'),
@@ -2452,6 +2375,7 @@ class _admin_dashboardState extends State<dashboard>
                   'Sales Report',
                   'Sales Report Excel',
                   'GST Report',
+                  'Rack Wise Product Report',
                   'Point System Excel',
                   'Statewise Sales Report Excel',
                   'Customer Complete Report',
@@ -2607,6 +2531,16 @@ class _admin_dashboardState extends State<dashboard>
                     mainAxisExtent: 185,
                     children: [
                       _buildMyAttendanceCalendarCard(),
+                      _DashboardSalaryCard(
+                        cardBuilder: (title, value, lines, onTap) => _buildDashboardCard(
+                          title: title,
+                          value: value,
+                          valueLabel: 'Final',
+                          greenValueTab: true,
+                          lines: lines,
+                          onTap: onTap,
+                        ),
+                      ),
                       _buildSalesGridCard(),
                       _buildLogisticsGridCard(),
                       _buildCompanyGridCard(),
@@ -2721,9 +2655,8 @@ class _admin_dashboardState extends State<dashboard>
 
   // CEO Finance card: TCB, TCT, TDT, DAC, MCT, MDT and MAC.
   Widget _buildFinanceGridCard() {
-    Map<String, dynamic> asMap(dynamic value) => value is Map
-        ? Map<String, dynamic>.from(value)
-        : <String, dynamic>{};
+    Map<String, dynamic> asMap(dynamic value) =>
+        value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
 
     double asDouble(dynamic value) =>
         double.tryParse(value?.toString().replaceAll(',', '') ?? '') ?? 0.0;
@@ -2945,7 +2878,7 @@ class _admin_dashboardState extends State<dashboard>
         const SizedBox(height: 8),
         _buildShortcutOption(
           label: 'PO - Internal',
-         onTap: () => Navigator.push(
+          onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
               builder: (_) => Product_List(),
@@ -2992,12 +2925,14 @@ class _admin_dashboardState extends State<dashboard>
       }
       final name = raw['company_name']?.toString().trim() ?? '';
       final key = raw['company_id']?.toString() ?? 'name:$name';
-      final entry = totals.putIfAbsent(key, () => {
-        'name': name.isEmpty ? 'Unnamed company' : name,
-        'net': 0.0,
-        'gst': 0.0,
-        'without_tax': 0.0,
-      });
+      final entry = totals.putIfAbsent(
+          key,
+          () => {
+                'name': name.isEmpty ? 'Unnamed company' : name,
+                'net': 0.0,
+                'gst': 0.0,
+                'without_tax': 0.0,
+              });
       entry['net'] = (entry['net'] as double) + _asDouble(raw['net_amount']);
       entry['gst'] = (entry['gst'] as double) + _asDouble(raw['tax_amount']);
       entry['without_tax'] = (entry['without_tax'] as double) +
@@ -3046,7 +2981,8 @@ class _admin_dashboardState extends State<dashboard>
     // Include companies with no orders in the selected period as zero totals.
     final names = <String, String>{};
     for (final item in company) {
-      names[item['id'].toString()] = item['name']?.toString() ?? 'Unnamed company';
+      names[item['id'].toString()] =
+          item['name']?.toString() ?? 'Unnamed company';
     }
     for (final entry in _gstMonthByCompany.entries) {
       names[entry.key] = entry.value['name'].toString();
@@ -3054,8 +2990,7 @@ class _admin_dashboardState extends State<dashboard>
     for (final entry in _gstTodayByCompany.entries) {
       names[entry.key] = entry.value['name'].toString();
     }
-    names.removeWhere((_, name) =>
-        name.trim().toLowerCase() == 'test company');
+    names.removeWhere((_, name) => name.trim().toLowerCase() == 'test company');
     final keys = names.keys.toList()
       ..sort((a, b) => names[a]!.compareTo(names[b]!));
 
@@ -3071,7 +3006,8 @@ class _admin_dashboardState extends State<dashboard>
               color: active ? Colors.white : Colors.white.withOpacity(.12),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text(label,
+            child: Text(
+              label,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: active ? const Color(0xFF2C74FF) : Colors.white,
@@ -3090,12 +3026,16 @@ class _admin_dashboardState extends State<dashboard>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(
-              color: Colors.white70, fontSize: 10,
-            )),
-            Text(_currency.format(_asDouble(value)),
+            Text(label,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 10,
+                )),
+            Text(
+              _currency.format(_asDouble(value)),
               style: const TextStyle(
-                color: Colors.white, fontSize: 12,
+                color: Colors.white,
+                fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -3117,10 +3057,14 @@ class _admin_dashboardState extends State<dashboard>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            boxShadow: [BoxShadow(
-              color: const Color(0xFF2C74FF).withOpacity(.28),
-              blurRadius: 12, spreadRadius: 1, offset: const Offset(0, 6),
-            )],
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF2C74FF).withOpacity(.28),
+                blurRadius: 12,
+                spreadRadius: 1,
+                offset: const Offset(0, 6),
+              )
+            ],
           ),
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -3128,17 +3072,20 @@ class _admin_dashboardState extends State<dashboard>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  const Expanded(child: Text('GST', style: TextStyle(
-                    color: Colors.white, fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ))),
+                  const Expanded(
+                      child: Text('GST',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ))),
                   InkWell(
                     onTap: _gstLoading ? null : _fetchGstCardData,
                     borderRadius: BorderRadius.circular(8),
                     child: const Padding(
                       padding: EdgeInsets.all(4),
                       child: Icon(Icons.refresh_rounded,
-                        color: Colors.white, size: 18),
+                          color: Colors.white, size: 18),
                     ),
                   ),
                 ]),
@@ -3151,79 +3098,100 @@ class _admin_dashboardState extends State<dashboard>
                 const SizedBox(height: 6),
                 Expanded(
                   child: _gstLoading
-                    ? const Center(child: SizedBox(
-                        width: 22, height: 22,
-                        child: CircularProgressIndicator(
-                          color: Colors.white, strokeWidth: 2),
-                      ))
-                    : _gstError != null
-                      ? SingleChildScrollView(child: Column(children: [
-                          Text(_gstError!, style: const TextStyle(
-                            color: Colors.white, fontSize: 11)),
-                          TextButton(
-                            onPressed: _fetchGstCardData,
-                            child: const Text('Retry',
-                              style: TextStyle(color: Colors.white)),
-                          ),
-                        ]))
-                      : keys.isEmpty
-                        ? const Center(child: Text('No company data',
-                            style: TextStyle(color: Colors.white, fontSize: 11)))
-                        : ListView.separated(
-                            primary: false,
-                            padding: EdgeInsets.zero,
-                            itemCount: keys.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 8),
-                            itemBuilder: (context, index) {
-                              final key = keys[index];
-                              final totals = selected[key];
-                              return GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
-                                  if (key.startsWith('name:')) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Company ID is missing. Please refresh the report.')),
+                      ? const Center(
+                          child: SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 2),
+                        ))
+                      : _gstError != null
+                          ? SingleChildScrollView(
+                              child: Column(children: [
+                              Text(_gstError!,
+                                  style: const TextStyle(
+                                      color: Colors.white, fontSize: 11)),
+                              TextButton(
+                                onPressed: _fetchGstCardData,
+                                child: const Text('Retry',
+                                    style: TextStyle(color: Colors.white)),
+                              ),
+                            ]))
+                          : keys.isEmpty
+                              ? const Center(
+                                  child: Text('No company data',
+                                      style: TextStyle(
+                                          color: Colors.white, fontSize: 11)))
+                              : ListView.separated(
+                                  primary: false,
+                                  padding: EdgeInsets.zero,
+                                  itemCount: keys.length,
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(height: 8),
+                                  itemBuilder: (context, index) {
+                                    final key = keys[index];
+                                    final totals = selected[key];
+                                    return GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () {
+                                        if (key.startsWith('name:')) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                                content: Text(
+                                                    'Company ID is missing. Please refresh the report.')),
+                                          );
+                                          return;
+                                        }
+                                        final now = DateTime.now();
+                                        final today = DateTime(
+                                            now.year, now.month, now.day);
+                                        Navigator.of(context)
+                                            .push(MaterialPageRoute(
+                                          builder: (_) => CompanyGstReportPage(
+                                            companyId: key,
+                                            companyName: names[key]!,
+                                            initialStartDate: _gstShowMonth
+                                                ? DateTime(
+                                                    today.year, today.month, 1)
+                                                : today,
+                                            initialEndDate: today,
+                                          ),
+                                        ));
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(.14),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          border: Border.all(
+                                              color: Colors.white
+                                                  .withOpacity(.22)),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(names[key]!,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w800,
+                                                )),
+                                            amountLine('Total Order amount',
+                                                totals?['net']),
+                                            amountLine(
+                                                'Total GST', totals?['gst']),
+                                            amountLine(
+                                                'Total amount without tax',
+                                                totals?['without_tax']),
+                                          ],
+                                        ),
+                                      ),
                                     );
-                                    return;
-                                  }
-                                  final now = DateTime.now();
-                                  final today = DateTime(now.year, now.month, now.day);
-                                  Navigator.of(context).push(MaterialPageRoute(
-                                    builder: (_) => CompanyGstReportPage(
-                                      companyId: key,
-                                      companyName: names[key]!,
-                                      initialStartDate: _gstShowMonth
-                                          ? DateTime(today.year, today.month, 1) : today,
-                                      initialEndDate: today,
-                                    ),
-                                  ));
-                                },
-                                child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(.14),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: Colors.white.withOpacity(.22)),
+                                  },
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(names[key]!, style: const TextStyle(
-                                      color: Colors.white, fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                    )),
-                                    amountLine('Total Order amount', totals?['net']),
-                                    amountLine('Total GST', totals?['gst']),
-                                    amountLine('Total amount without tax',
-                                      totals?['without_tax']),
-                                  ],
-                                ),
-                                ),
-                              );
-                            },
-                          ),
                 ),
               ],
             ),
@@ -3497,284 +3465,272 @@ class _admin_dashboardState extends State<dashboard>
     return "$sign${_currency.format(absAmount)}";
   }
 
-Widget _buildDashboardLineItem({
-  required String title,
-  required String value,
-  IconData? icon,
-  bool isGreen = false,
-}) {
-  return Container(
-    width: double.infinity,
-    height: 26,
-    padding: const EdgeInsets.symmetric(horizontal: 9),
-    decoration: BoxDecoration(
-      color: isGreen
-          ? Colors.green
-          : Colors.white.withOpacity(0.14),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(
-        color: isGreen
-            ? Colors.white.withOpacity(0.35)
-            : Colors.white.withOpacity(0.22),
+  Widget _buildDashboardLineItem({
+    required String title,
+    required String value,
+    IconData? icon,
+    bool isGreen = false,
+  }) {
+    return Container(
+      width: double.infinity,
+      height: 26,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      decoration: BoxDecoration(
+        color: isGreen ? Colors.green : Colors.white.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isGreen
+              ? Colors.white.withOpacity(0.35)
+              : Colors.white.withOpacity(0.22),
+        ),
       ),
-    ),
-    child: Row(
-      children: [
-        if (icon != null) ...[
-          Icon(
-            icon,
-            color: Colors.white,
-            size: 14,
-          ),
-          const SizedBox(width: 6),
-        ],
-        Expanded(
-          child: Text(
-            title,
-            style: TextStyle(
-              color: Colors.white.withOpacity(0.88),
-              fontSize: 11,
-              fontWeight:
-                  isGreen ? FontWeight.w800 : FontWeight.w600,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        if (value.isNotEmpty)
-          Text(
-            value,
-            style: TextStyle(
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(
+              icon,
               color: Colors.white,
-              fontSize: 12,
-              fontWeight:
-                  isGreen ? FontWeight.w900 : FontWeight.w800,
+              size: 14,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-      ],
-    ),
-  );
-}
-
- Widget _buildDashboardCard({
-  required String title,
-  required String value,
-  required List<dynamic> lines,
-  required VoidCallback onTap,
-  String valueLabel = "",
-  Widget? bottom,
-  bool enableSeeMore = false,
-  double bottomTopSpacing = 8,
-  double titleBottomSpacing = 8,
-  bool greenValueTab = false,
-}) {
-  final bool isExpanded = dashboardCardExpanded[title] ?? false;
-
-  final bool canExpand = enableSeeMore && lines.length > 1;
-
-  final List<dynamic> displayLines = canExpand
-      ? isExpanded
-          ? lines
-          : lines.take(1).toList()
-      : lines;
-
-  Widget buildLine(dynamic line) {
-    if (line is Widget) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(
-            minHeight: 32,
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 6,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.14),
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.22),
+            const SizedBox(width: 6),
+          ],
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.88),
+                fontSize: 11,
+                fontWeight: isGreen ? FontWeight.w800 : FontWeight.w600,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: line,
-          ),
-        ),
-      );
-    }
-
-    final String text = line?.toString() ?? '';
-    final List<String> parts = text.split(':');
-
-    final String titleText =
-        parts.length > 1 ? parts.first.trim() : text.trim();
-
-    final String valueText =
-        parts.length > 1 ? parts.sublist(1).join(':').trim() : '';
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: _buildDashboardLineItem(
-        title: titleText,
-        value: valueText,
+          if (value.isNotEmpty)
+            Text(
+              value,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: isGreen ? FontWeight.w900 : FontWeight.w800,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
       ),
     );
   }
 
-  return Material(
-    color: Colors.transparent,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: Ink(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: const LinearGradient(
-            colors: [
-              Color(0xFF56AFFF),
-              Color(0xFF2C74FF),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF2C74FF).withOpacity(0.28),
-              blurRadius: 12,
-              spreadRadius: 1,
-              offset: const Offset(0, 6),
+  Widget _buildDashboardCard({
+    required String title,
+    required String value,
+    required List<dynamic> lines,
+    required VoidCallback onTap,
+    String valueLabel = "",
+    Widget? bottom,
+    bool enableSeeMore = false,
+    double bottomTopSpacing = 8,
+    double titleBottomSpacing = 8,
+    bool greenValueTab = false,
+  }) {
+    final bool isExpanded = dashboardCardExpanded[title] ?? false;
+
+    final bool canExpand = enableSeeMore && lines.length > 1;
+
+    final List<dynamic> displayLines = canExpand
+        ? isExpanded
+            ? lines
+            : lines.take(1).toList()
+        : lines;
+
+    Widget buildLine(dynamic line) {
+      if (line is Widget) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(
+              minHeight: 32,
             ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(11),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        height: 1.25,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+            padding: const EdgeInsets.symmetric(
+              horizontal: 8,
+              vertical: 6,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.14),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.22),
               ),
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: line,
+            ),
+          ),
+        );
+      }
 
-              SizedBox(height: titleBottomSpacing),
+      final String text = line?.toString() ?? '';
+      final List<String> parts = text.split(':');
 
-              const SizedBox(height: 5),
+      final String titleText =
+          parts.length > 1 ? parts.first.trim() : text.trim();
 
-              if (value.isNotEmpty) ...[
-                Container(
-                  width: double.infinity,
-                  height: 32,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: greenValueTab ? 9 : 0,
-                  ),
-                  decoration: greenValueTab
-                      ? BoxDecoration(
-                          color: Colors.green,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.35),
-                          ),
-                        )
-                      : null,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
+      final String valueText =
+          parts.length > 1 ? parts.sublist(1).join(':').trim() : '';
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: _buildDashboardLineItem(
+          title: titleText,
+          value: valueText,
+        ),
+      );
+    }
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: const LinearGradient(
+              colors: [
+                Color(0xFF56AFFF),
+                Color(0xFF2C74FF),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF2C74FF).withOpacity(0.28),
+                blurRadius: 12,
+                spreadRadius: 1,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(11),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
                       child: Text(
-                        valueLabel.isNotEmpty
-                            ? "$valueLabel - $value"
-                            : value,
-                        maxLines: 1,
-                        softWrap: false,
+                        title,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          height: 1.25,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: titleBottomSpacing),
+                const SizedBox(height: 5),
+                if (value.isNotEmpty) ...[
+                  Container(
+                    width: double.infinity,
+                    height: 32,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: greenValueTab ? 9 : 0,
+                    ),
+                    decoration: greenValueTab
+                        ? BoxDecoration(
+                            color: Colors.green,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.35),
+                            ),
+                          )
+                        : null,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          valueLabel.isNotEmpty
+                              ? "$valueLabel - $value"
+                              : value,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 7),
-              ],
-
-              Expanded(
-                child: SingleChildScrollView(
-                  primary: false,
-                  physics: const ClampingScrollPhysics(),
-                  padding: const EdgeInsets.only(
-                    bottom: 4,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ...displayLines.map(buildLine),
-
-                      if (bottom != null) ...[
-                        if (bottomTopSpacing > 0)
-                          SizedBox(height: bottomTopSpacing),
-                        bottom,
-                      ],
-
-                      if (canExpand)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: InkWell(
-                            onTap: () {
-                              setState(() {
-                                dashboardCardExpanded[title] =
-                                    !isExpanded;
-                              });
-                            },
-                            borderRadius: BorderRadius.circular(8),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 6,
-                              ),
-                              child: Text(
-                                isExpanded
-                                    ? "See less"
-                                    : "See more",
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
+                  const SizedBox(height: 7),
+                ],
+                Expanded(
+                  child: SingleChildScrollView(
+                    primary: false,
+                    physics: const ClampingScrollPhysics(),
+                    padding: const EdgeInsets.only(
+                      bottom: 4,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ...displayLines.map(buildLine),
+                        if (bottom != null) ...[
+                          if (bottomTopSpacing > 0)
+                            SizedBox(height: bottomTopSpacing),
+                          bottom,
+                        ],
+                        if (canExpand)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: InkWell(
+                              onTap: () {
+                                setState(() {
+                                  dashboardCardExpanded[title] = !isExpanded;
+                                });
+                              },
+                              borderRadius: BorderRadius.circular(8),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 6,
+                                ),
+                                child: Text(
+                                  isExpanded ? "See less" : "See more",
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
+
   Future<void> fetchOrdersSummaryFamilyData() async {
     try {
       final token = await getTokenFromPrefs();
@@ -3971,100 +3927,112 @@ Widget _buildDashboardLineItem({
     final monthPaid = _asMap(monthPayment['paid']);
     final monthCod = _asMap(monthPayment['COD']);
     return _buildDashboardCard(
-  title: "Sales",
-  value:
-      "M.Total- ${_formatDashboardAmount(productsData?['month_total_amount'])}",
-  greenValueTab: true,
-            lines: [
-              "MT. Invoices: ${_asInt(productsData?['month_count'])}",
-              "T Paid: ${_asInt(todayPaid['count'])} | ${_formatDashboardAmount(todayPaid['total'])}",
-              "T. COD: ${_asInt(todayCod['count'])} | ${_formatDashboardAmount(todayCod['total'])}",
-              "M. Paid: ${_asInt(monthPaid['count'])} | ${_formatDashboardAmount(monthPaid['total'])}",
-              "M. COD: ${_asInt(monthCod['count'])} | ${_formatDashboardAmount(monthCod['total'])}",
-            ],
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => FamilyDateSummaryPage()),
-              );
-            },
-          );
+      title: "Sales",
+      value:
+          "M.Total- ${_formatDashboardAmount(productsData?['month_total_amount'])}",
+      greenValueTab: true,
+      lines: [
+        "MT. Invoices: ${_asInt(productsData?['month_count'])}",
+        "T Paid: ${_asInt(todayPaid['count'])} | ${_formatDashboardAmount(todayPaid['total'])}",
+        "T. COD: ${_asInt(todayCod['count'])} | ${_formatDashboardAmount(todayCod['total'])}",
+        "M. Paid: ${_asInt(monthPaid['count'])} | ${_formatDashboardAmount(monthPaid['total'])}",
+        "M. COD: ${_asInt(monthCod['count'])} | ${_formatDashboardAmount(monthCod['total'])}",
+      ],
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => FamilyDateSummaryPage()),
+        );
+      },
+    );
   }
 
   Widget _buildLogisticsGridCard() {
-    final dgmWeightFieldKg = _asDouble(dgmCurrentMonthSummary['total_weight_field_kg']);
+    final dgmWeightFieldKg =
+        _asDouble(dgmCurrentMonthSummary['total_weight_field_kg']);
     return _buildDashboardCard(
-  title: "Logistics (DGM)",
-  value: dgmLoading
-      ? "Loading..."
-      : _formatDashboardAmount(monthTotalOrderAmount),
-  greenValueTab: true,
-  lines: [
-    dgmLoading
-        ? "Today Invoices: Loading..."
-        : "Today INV: $todayTotalOrders",
-    dgmLoading
-        ? "Today Amount: Loading..."
-        : "T.Amount: ${_formatDashboardAmount(
-            todayTotalOrderAmount,
-          )}",
-    dgmLoading
-        ? "Today Weight: Loading..."
-        : "T.Weight: ${_asDouble(
-            dgmTodaySummary['total_weight_field_kg'],
-          ).toStringAsFixed(3)} kg",
-    dgmLoading
-        ? "Month Invoices: Loading..."
-        : "Month INV: $monthTotalOrders",
-    dgmLoading
-        ? "Month Amount: Loading..."
-        : "M.Amount: ${_formatDashboardAmount(
-            monthTotalOrderAmount,
-          )}",
-    dgmLoading
-        ? "Weight: Loading..."
-        : "M.Weight: ${dgmWeightFieldKg.toStringAsFixed(3)} kg",
-    dgmLoading
-        ? "PO Amount: Loading..."
-        : "PO Amount: ${_formatDashboardAmount(
-            monthTotalParcelAmount,
-          )}",
-    dgmLoading
-        ? "Avg: Loading..."
-        : "Avg: ₹${monthAverage.toStringAsFixed(2)}/kg",
-  ],
-  onTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => daily_goods_movementt(),
-      ),
+      title: "Logistics (DGM)",
+      value: dgmLoading
+          ? "Loading..."
+          : _formatDashboardAmount(monthTotalOrderAmount),
+      greenValueTab: true,
+      lines: [
+        dgmLoading
+            ? "Today Invoices: Loading..."
+            : "Today INV: $todayTotalOrders",
+        dgmLoading
+            ? "Today Amount: Loading..."
+            : "T.Amount: ${_formatDashboardAmount(
+                todayTotalOrderAmount,
+              )}",
+        dgmLoading
+            ? "Today Weight: Loading..."
+            : "T.Weight: ${_asDouble(
+                dgmTodaySummary['total_weight_field_kg'],
+              ).toStringAsFixed(3)} kg",
+        dgmLoading
+            ? "Month Invoices: Loading..."
+            : "Month INV: $monthTotalOrders",
+        dgmLoading
+            ? "Month Amount: Loading..."
+            : "M.Amount: ${_formatDashboardAmount(
+                monthTotalOrderAmount,
+              )}",
+        dgmLoading
+            ? "Weight: Loading..."
+            : "M.Weight: ${dgmWeightFieldKg.toStringAsFixed(3)} kg",
+        dgmLoading
+            ? "PO Amount: Loading..."
+            : "PO Amount: ${_formatDashboardAmount(
+                monthTotalParcelAmount,
+              )}",
+        dgmLoading
+            ? "Avg: Loading..."
+            : "Avg: ₹${monthAverage.toStringAsFixed(2)}/kg",
+      ],
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => daily_goods_movementt(),
+          ),
+        );
+      },
     );
-  },
-);
   }
 
   Future<void> fetchMyAttendanceDetails() async {
     if (!mounted || _attendanceRequestBusy) return;
     _attendanceRequestBusy = true;
-    setState(() { isMyAttendanceLoading = true; myAttendanceFailed = false; });
+    setState(() {
+      isMyAttendanceLoading = true;
+      myAttendanceFailed = false;
+    });
     try {
       final token = await getTokenFromPrefs();
-      if (token == null || token.trim().isEmpty) throw Exception('Login required');
+      if (token == null || token.trim().isEmpty)
+        throw Exception('Login required');
       final response = await http.get(
         Uri.parse('$api/api/staff/attendance/my/details/'),
-        headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json'
+        },
       ).timeout(const Duration(seconds: 30));
-      if (response.statusCode != 200) throw Exception('Attendance request failed');
+      if (response.statusCode != 200)
+        throw Exception('Attendance request failed');
       final decoded = jsonDecode(response.body);
-      if (decoded is! Map || decoded['status'] != 'success' || decoded['data'] is! List) {
+      if (decoded is! Map ||
+          decoded['status'] != 'success' ||
+          decoded['data'] is! List) {
         throw Exception('Invalid attendance response');
       }
       final statuses = <String, String>{};
       final newestIds = <String, int>{};
       for (final row in decoded['data'] as List) {
         if (row is! Map) throw Exception('Invalid attendance record');
-        final date = DateTime.tryParse(row['attendance_date']?.toString() ?? '');
+        final date =
+            DateTime.tryParse(row['attendance_date']?.toString() ?? '');
         if (date == null) continue;
         final key = DateFormat('yyyy-MM-dd').format(date);
         final id = int.tryParse(row['id']?.toString() ?? '') ?? 0;
@@ -4094,14 +4062,18 @@ Widget _buildDashboardLineItem({
     const saturdayBlue = Color(0xFF91C9F2);
     const pink = Color(0xFFEB4899);
     Widget legend(Color color, String label) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(width: 7, height: 7, decoration: BoxDecoration(
-          color: color, borderRadius: BorderRadius.circular(2))),
-        const SizedBox(width: 3),
-        Text(label, style: const TextStyle(color: Colors.black87, fontSize: 7)),
-      ],
-    );
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                    color: color, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(width: 3),
+            Text(label,
+                style: const TextStyle(color: Colors.black87, fontSize: 7)),
+          ],
+        );
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(20),
@@ -4115,101 +4087,248 @@ Widget _buildDashboardLineItem({
           ),
         ),
         child: InkWell(
-        onTap: () async {
-          await Navigator.push<void>(context, MaterialPageRoute<void>(
-            builder: (context) => StaffSelfAttendanceScreen(),
-          ));
-          if (!mounted) return;
-          await fetchMyAttendanceDetails();
-        },
-        child: LayoutBuilder(builder: (context, constraints) {
-          // A minimum design canvas keeps every label and all six calendar
-          // rows inside the card, including on narrow screens.
-          final designWidth = constraints.maxWidth < 220 ? 220.0 : constraints.maxWidth;
-          final designHeight = constraints.maxHeight < 280 ? 280.0 : constraints.maxHeight;
-          return FittedBox(
-            fit: BoxFit.fill,
-            child: SizedBox(width: designWidth, height: designHeight,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(children: [
-                  Row(children: [
-                    Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-                      child: Text('$month Attendance', style: const TextStyle(
-                        color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)))),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(color: const Color(0xFFBFDDFB), borderRadius: BorderRadius.circular(8)),
-                      child: Text(month, style: const TextStyle(color: Color(0xFF154776), fontSize: 16, fontWeight: FontWeight.w800)),
-                    ),
-                  ]),
-                  const SizedBox(height: 7),
-                  FittedBox(fit: BoxFit.scaleDown, child: Text(
-                    'Attendance tracking • ${DateFormat('MMMM yyyy').format(now)}',
-                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w500))),
-                  const SizedBox(height: 10),
-                  Expanded(child: Container(
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15),
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.12), blurRadius: 8, offset: const Offset(0, 3))]),
-                    padding: const EdgeInsets.all(8),
-                    child: Column(children: [
-                      const SizedBox(height: 5),
-                      Row(children: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) =>
-                        Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown,
-                          child: Text(day, style: const TextStyle(color: Color(0xFF355A7A), fontSize: 10, fontWeight: FontWeight.w700)))))).toList()),
-                      const SizedBox(height: 10),
-                      Expanded(child: isMyAttendanceLoading
-                        ? const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))
-                        : myAttendanceFailed
-                          ? Center(child: TextButton(onPressed: fetchMyAttendanceDetails, child: const Text('Retry attendance')))
-                          : Column(children: List.generate(rows, (week) => Expanded(
-                            child: Row(children: List.generate(7, (column) {
-                              final day = week * 7 + column - offset + 1;
-                              final valid = day >= 1 && day <= days;
-                              final date = DateTime(now.year, now.month, day);
-                              final status = valid ? myAttendanceByDate[DateFormat('yyyy-MM-dd').format(date)] : null;
-                              final today = valid && day == now.day;
-                              final absent = status == 'absent';
-                              final sunday = valid && date.weekday == DateTime.sunday;
-                              final saturday = valid && date.weekday == DateTime.saturday;
-                              final background = !valid ? const Color(0xFFF8F8F8)
-                                : today ? pink : absent ? Colors.black
-                                : sunday ? sundayBlue : saturday ? saturdayBlue : Colors.white;
-                              final foreground = today || absent || sunday ? Colors.white
-                                : saturday ? sundayBlue : Colors.black;
-                              return Expanded(child: Padding(
-                                padding: const EdgeInsets.all(2),
-                                child: Tooltip(message: valid ? '${DateFormat('dd MMM yyyy').format(date)}: ${status ?? 'No attendance record'}' : '',
-                                  child: Container(
-                                    width: double.infinity, height: double.infinity,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(7),
-                                      border: Border.all(color: const Color(0xFFF0F0F0), width: 0.5),
-                                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(valid ? 0.14 : 0.04), blurRadius: 3, offset: const Offset(0, 2))]),
-                                    child: valid ? FittedBox(fit: BoxFit.scaleDown, child: Padding(
-                                      padding: const EdgeInsets.all(2),
-                                      child: Text('$day', style: TextStyle(color: foreground, fontSize: 17, fontWeight: FontWeight.w800)))) : null,
-                                  ),
-                                ),
-                              ));
-                            })),
-                          )))),
-                      const SizedBox(height: 12),
-                      FittedBox(fit: BoxFit.scaleDown, child: Row(children: [
-                        legend(Colors.black, 'Absent'), const SizedBox(width: 9),
-                        legend(pink, 'Today'), const SizedBox(width: 9),
-                        legend(saturdayBlue, 'Saturday'), const SizedBox(width: 9),
-                        legend(sundayBlue, 'Sunday'),
-                      ])),
-                      const SizedBox(height: 4),
+          onTap: () async {
+            await Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => StaffSelfAttendanceScreen(),
+                ));
+            if (!mounted) return;
+            await fetchMyAttendanceDetails();
+          },
+          child: LayoutBuilder(builder: (context, constraints) {
+            // A minimum design canvas keeps every label and all six calendar
+            // rows inside the card, including on narrow screens.
+            final designWidth =
+                constraints.maxWidth < 220 ? 220.0 : constraints.maxWidth;
+            final designHeight =
+                constraints.maxHeight < 280 ? 280.0 : constraints.maxHeight;
+            return FittedBox(
+              fit: BoxFit.fill,
+              child: SizedBox(
+                width: designWidth,
+                height: designHeight,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(children: [
+                    Row(children: [
+                      Expanded(
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text('$month Attendance',
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800)))),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                            color: const Color(0xFFBFDDFB),
+                            borderRadius: BorderRadius.circular(8)),
+                        child: Text(month,
+                            style: const TextStyle(
+                                color: Color(0xFF154776),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800)),
+                      ),
                     ]),
-                  )),
-                ]),
+                    const SizedBox(height: 7),
+                    FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                            'Attendance tracking • ${DateFormat('MMMM yyyy').format(now)}',
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500))),
+                    const SizedBox(height: 10),
+                    Expanded(
+                        child: Container(
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black.withOpacity(0.12),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3))
+                          ]),
+                      padding: const EdgeInsets.all(8),
+                      child: Column(children: [
+                        const SizedBox(height: 5),
+                        Row(
+                            children: [
+                          'Mon',
+                          'Tue',
+                          'Wed',
+                          'Thu',
+                          'Fri',
+                          'Sat',
+                          'Sun'
+                        ]
+                                .map((day) => Expanded(
+                                    child: Center(
+                                        child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(day,
+                                                style: const TextStyle(
+                                                    color: Color(0xFF355A7A),
+                                                    fontSize: 10,
+                                                    fontWeight:
+                                                        FontWeight.w700))))))
+                                .toList()),
+                        const SizedBox(height: 10),
+                        Expanded(
+                            child: isMyAttendanceLoading
+                                ? const Center(
+                                    child: SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2)))
+                                : myAttendanceFailed
+                                    ? Center(
+                                        child: TextButton(
+                                            onPressed: fetchMyAttendanceDetails,
+                                            child:
+                                                const Text('Retry attendance')))
+                                    : Column(
+                                        children: List.generate(
+                                            rows,
+                                            (week) => Expanded(
+                                                  child: Row(
+                                                      children: List.generate(7,
+                                                          (column) {
+                                                    final day = week * 7 +
+                                                        column -
+                                                        offset +
+                                                        1;
+                                                    final valid =
+                                                        day >= 1 && day <= days;
+                                                    final date = DateTime(
+                                                        now.year,
+                                                        now.month,
+                                                        day);
+                                                    final status = valid
+                                                        ? myAttendanceByDate[
+                                                            DateFormat(
+                                                                    'yyyy-MM-dd')
+                                                                .format(date)]
+                                                        : null;
+                                                    final today =
+                                                        valid && day == now.day;
+                                                    final absent =
+                                                        status == 'absent';
+                                                    final sunday = valid &&
+                                                        date.weekday ==
+                                                            DateTime.sunday;
+                                                    final saturday = valid &&
+                                                        date.weekday ==
+                                                            DateTime.saturday;
+                                                    final background = !valid
+                                                        ? const Color(
+                                                            0xFFF8F8F8)
+                                                        : today
+                                                            ? pink
+                                                            : absent
+                                                                ? Colors.black
+                                                                : sunday
+                                                                    ? sundayBlue
+                                                                    : saturday
+                                                                        ? saturdayBlue
+                                                                        : Colors
+                                                                            .white;
+                                                    final foreground = today ||
+                                                            absent ||
+                                                            sunday
+                                                        ? Colors.white
+                                                        : saturday
+                                                            ? sundayBlue
+                                                            : Colors.black;
+                                                    return Expanded(
+                                                        child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              2),
+                                                      child: Tooltip(
+                                                        message: valid
+                                                            ? '${DateFormat('dd MMM yyyy').format(date)}: ${status ?? 'No attendance record'}'
+                                                            : '',
+                                                        child: Container(
+                                                          width:
+                                                              double.infinity,
+                                                          height:
+                                                              double.infinity,
+                                                          alignment:
+                                                              Alignment.center,
+                                                          decoration: BoxDecoration(
+                                                              color: background,
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          7),
+                                                              border: Border.all(
+                                                                  color: const Color(
+                                                                      0xFFF0F0F0),
+                                                                  width: 0.5),
+                                                              boxShadow: [
+                                                                BoxShadow(
+                                                                    color: Colors
+                                                                        .black
+                                                                        .withOpacity(valid
+                                                                            ? 0.14
+                                                                            : 0.04),
+                                                                    blurRadius:
+                                                                        3,
+                                                                    offset:
+                                                                        const Offset(
+                                                                            0,
+                                                                            2))
+                                                              ]),
+                                                          child: valid
+                                                              ? FittedBox(
+                                                                  fit: BoxFit
+                                                                      .scaleDown,
+                                                                  child: Padding(
+                                                                      padding:
+                                                                          const EdgeInsets
+                                                                              .all(
+                                                                              2),
+                                                                      child: Text(
+                                                                          '$day',
+                                                                          style: TextStyle(
+                                                                              color: foreground,
+                                                                              fontSize: 17,
+                                                                              fontWeight: FontWeight.w800))))
+                                                              : null,
+                                                        ),
+                                                      ),
+                                                    ));
+                                                  })),
+                                                )))),
+                        const SizedBox(height: 12),
+                        FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(children: [
+                              legend(Colors.black, 'Absent'),
+                              const SizedBox(width: 9),
+                              legend(pink, 'Today'),
+                              const SizedBox(width: 9),
+                              legend(saturdayBlue, 'Saturday'),
+                              const SizedBox(width: 9),
+                              legend(sundayBlue, 'Sunday'),
+                            ])),
+                        const SizedBox(height: 4),
+                      ]),
+                    )),
+                  ]),
+                ),
               ),
-            ),
-          );
-        }),
+            );
+          }),
         ),
       ),
     );
@@ -4339,10 +4458,12 @@ Widget _buildDashboardLineItem({
                                                 child: Text(
                                                   name,
                                                   maxLines: 2,
-                                                  overflow: TextOverflow.ellipsis,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                   style: TextStyle(
                                                     color: Colors.white,
-                                                    fontSize: compact ? 10 : 10.5,
+                                                    fontSize:
+                                                        compact ? 10 : 10.5,
                                                     height: 1.2,
                                                     fontWeight: FontWeight.w700,
                                                   ),
@@ -4369,8 +4490,6 @@ Widget _buildDashboardLineItem({
       },
     );
   }
-
-
 }
 
 // ============================================================
@@ -4455,13 +4574,18 @@ class _CompanyFinanceListPageState extends State<CompanyFinanceListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final filtered = companies.where((c) =>
-      (c['name']?.toString() ?? '').toLowerCase().contains(search.toLowerCase()),
-    ).toList();
+    final filtered = companies
+        .where(
+          (c) => (c['name']?.toString() ?? '')
+              .toLowerCase()
+              .contains(search.toLowerCase()),
+        )
+        .toList();
     return Scaffold(
       backgroundColor: const Color(0xFFF3F6FC),
       appBar: AppBar(
-        title: const Text('Company', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: const Text('Company',
+            style: TextStyle(fontWeight: FontWeight.w700)),
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF17345C),
         elevation: 0,
@@ -4487,25 +4611,34 @@ class _CompanyFinanceListPageState extends State<CompanyFinanceListPage> {
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: [BoxShadow(
-                  color: const Color(0xFF2C74FF).withOpacity(.20),
-                  blurRadius: 16,
-                  offset: const Offset(0, 7),
-                )],
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF2C74FF).withOpacity(.20),
+                    blurRadius: 16,
+                    offset: const Offset(0, 7),
+                  )
+                ],
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.account_balance_rounded, color: Colors.white, size: 36),
+                  const Icon(Icons.account_balance_rounded,
+                      color: Colors.white, size: 36),
                   const SizedBox(width: 14),
-                  Expanded(child: Column(
+                  Expanded(
+                      child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Company Finance', style: TextStyle(
-                        color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800,
-                      )),
+                      const Text('Company Finance',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                          )),
                       const SizedBox(height: 5),
-                      Text('${companies.length} companies • Select to view bank balances',
-                        style: const TextStyle(color: Colors.white, fontSize: 12.5)),
+                      Text(
+                          '${companies.length} companies • Select to view bank balances',
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 12.5)),
                     ],
                   )),
                 ],
@@ -4518,13 +4651,15 @@ class _CompanyFinanceListPageState extends State<CompanyFinanceListPage> {
               decoration: InputDecoration(
                 hintText: 'Search company',
                 prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: search.isEmpty ? null : IconButton(
-                  onPressed: () {
-                    searchController.clear();
-                    setState(() => search = '');
-                  },
-                  icon: const Icon(Icons.close_rounded),
-                ),
+                suffixIcon: search.isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: () {
+                          searchController.clear();
+                          setState(() => search = '');
+                        },
+                        icon: const Icon(Icons.close_rounded),
+                      ),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -4533,17 +4668,19 @@ class _CompanyFinanceListPageState extends State<CompanyFinanceListPage> {
                 ),
               ),
             ),
-            if (loading) const Padding(
-              padding: EdgeInsets.all(16),
-              child: LinearProgressIndicator(color: Color(0xFF2C74FF)),
-            ),
-            if (error != null) Padding(
-              padding: const EdgeInsets.only(top: 18),
-              child: _FinanceMessage(
-                message: error!,
-                onRetry: _fetchCompanies,
+            if (loading)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: LinearProgressIndicator(color: Color(0xFF2C74FF)),
               ),
-            ),
+            if (error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 18),
+                child: _FinanceMessage(
+                  message: error!,
+                  onRetry: _fetchCompanies,
+                ),
+              ),
             if (!loading && error == null && filtered.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 36),
@@ -4560,15 +4697,19 @@ class _CompanyFinanceListPageState extends State<CompanyFinanceListPage> {
                   borderRadius: BorderRadius.circular(17),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(17),
-                    onTap: id == null ? null : () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => CompanyFinanceReportPage(
-                        companyId: id,
-                        companyName: name,
-                      )),
-                    ),
+                    onTap: id == null
+                        ? null
+                        : () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => CompanyFinanceReportPage(
+                                        companyId: id,
+                                        companyName: name,
+                                      )),
+                            ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 17),
                       child: Row(children: [
                         Container(
                           padding: const EdgeInsets.all(11),
@@ -4576,14 +4717,19 @@ class _CompanyFinanceListPageState extends State<CompanyFinanceListPage> {
                             color: const Color(0xFFEAF2FF),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.business_rounded, color: Color(0xFF2C74FF)),
+                          child: const Icon(Icons.business_rounded,
+                              color: Color(0xFF2C74FF)),
                         ),
                         const SizedBox(width: 12),
-                        Expanded(child: Text(name, style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w700,
-                          color: Color(0xFF17345C),
-                        ))),
-                        const Icon(Icons.chevron_right_rounded, color: Color(0xFF2C74FF)),
+                        Expanded(
+                            child: Text(name,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF17345C),
+                                ))),
+                        const Icon(Icons.chevron_right_rounded,
+                            color: Color(0xFF2C74FF)),
                       ]),
                     ),
                   ),
@@ -4611,7 +4757,8 @@ class CompanyFinanceReportPage extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<CompanyFinanceReportPage> createState() => _CompanyFinanceReportPageState();
+  State<CompanyFinanceReportPage> createState() =>
+      _CompanyFinanceReportPageState();
 }
 
 class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
@@ -4656,7 +4803,8 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
     final buffer = StringBuffer();
     for (var i = 0; i < digits.length; i++) {
       final remaining = digits.length - i;
-      if (i > 0 && (remaining == 3 || (remaining > 3 && (remaining - 3) % 2 == 0))) {
+      if (i > 0 &&
+          (remaining == 3 || (remaining > 3 && (remaining - 3) % 2 == 0))) {
         buffer.write(',');
       }
       buffer.write(digits[i]);
@@ -4687,15 +4835,19 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
         'Content-Type': 'application/json',
       }).timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) {
-        throw Exception('Unable to load finance report (${response.statusCode}).');
+        throw Exception(
+            'Unable to load finance report (${response.statusCode}).');
       }
       final decoded = jsonDecode(response.body);
-      if (decoded is! Map || decoded['status'] != 'success' || decoded['data'] is! Map) {
+      if (decoded is! Map ||
+          decoded['status'] != 'success' ||
+          decoded['data'] is! Map) {
         throw const FormatException('Invalid finance report response.');
       }
       final data = Map<String, dynamic>.from(decoded['data'] as Map);
       if (data['banks'] is! List) {
-        throw const FormatException('Bank details are missing from the report.');
+        throw const FormatException(
+            'Bank details are missing from the report.');
       }
       if (!mounted || version != requestVersion) return;
       setState(() => report = Map<String, dynamic>.from(decoded));
@@ -4733,7 +4885,10 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
     await _fetchReport();
   }
 
-  Widget _metric(String label, dynamic value, IconData icon, {
+  Widget _metric(
+    String label,
+    dynamic value,
+    IconData icon, {
     Color? color,
   }) {
     return Container(
@@ -4747,17 +4902,24 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
         Row(children: [
           Icon(icon, color: color ?? blue, size: 19),
           const SizedBox(width: 6),
-          Expanded(child: Text(label, style: const TextStyle(
-            fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600,
-          ))),
+          Expanded(
+              child: Text(label,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF64748B),
+                    fontWeight: FontWeight.w600,
+                  ))),
         ]),
         const SizedBox(height: 13),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(_money(value), style: TextStyle(
-            fontSize: 19, color: color ?? navy, fontWeight: FontWeight.w800,
-          )),
+          child: Text(_money(value),
+              style: TextStyle(
+                fontSize: 19,
+                color: color ?? navy,
+                fontWeight: FontWeight.w800,
+              )),
         ),
       ]),
     );
@@ -4783,14 +4945,17 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
             child: const Icon(Icons.account_balance_rounded, color: blue),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text(bank['name']?.toString() ?? 'Unnamed bank',
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: navy))),
+          Expanded(
+              child: Text(bank['name']?.toString() ?? 'Unnamed bank',
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w800, color: navy))),
         ]),
         const SizedBox(height: 15),
         const Divider(height: 1),
         const SizedBox(height: 13),
         _bankLine('Opening Balance', bank['opening_balance']),
-        _bankLine('Credit', bank['credit'], valueColor: const Color(0xFF15803D)),
+        _bankLine('Credit', bank['credit'],
+            valueColor: const Color(0xFF15803D)),
         _bankLine('Debit', bank['debit'], valueColor: const Color(0xFFDC2626)),
         const Divider(height: 17),
         _bankLine('Closing Balance', bank['closing_balance'], bold: true),
@@ -4798,18 +4963,25 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
     );
   }
 
-  Widget _bankLine(String label, dynamic amount, {Color? valueColor, bool bold = false}) {
+  Widget _bankLine(String label, dynamic amount,
+      {Color? valueColor, bool bold = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(children: [
-        Expanded(child: Text(label, style: TextStyle(
-          color: bold ? navy : const Color(0xFF64748B),
-          fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-          fontSize: 13,
-        ))),
-        Flexible(child: Text(_money(amount), textAlign: TextAlign.right,
-          style: TextStyle(fontSize: 13, color: valueColor ?? navy,
-            fontWeight: bold ? FontWeight.w800 : FontWeight.w700))),
+        Expanded(
+            child: Text(label,
+                style: TextStyle(
+                  color: bold ? navy : const Color(0xFF64748B),
+                  fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+                  fontSize: 13,
+                ))),
+        Flexible(
+            child: Text(_money(amount),
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                    fontSize: 13,
+                    color: valueColor ?? navy,
+                    fontWeight: bold ? FontWeight.w800 : FontWeight.w700))),
       ]),
     );
   }
@@ -4820,9 +4992,12 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
         ? Map<String, dynamic>.from(report!['data'] as Map)
         : <String, dynamic>{};
     final banks = data['banks'] is List
-        ? (data['banks'] as List).whereType<Map>().map(
-            (item) => Map<String, dynamic>.from(item),
-          ).toList()
+        ? (data['banks'] as List)
+            .whereType<Map>()
+            .map(
+              (item) => Map<String, dynamic>.from(item),
+            )
+            .toList()
         : <Map<String, dynamic>>[];
 
     return Scaffold(
@@ -4831,7 +5006,8 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
         backgroundColor: Colors.white,
         foregroundColor: navy,
         elevation: 0,
-        title: const Text('Company Finance', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text('Company Finance',
+            style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
             tooltip: 'Select date range',
@@ -4859,47 +5035,72 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: [BoxShadow(
-                  color: blue.withOpacity(.22), blurRadius: 16,
-                  offset: const Offset(0, 7),
-                )],
+                boxShadow: [
+                  BoxShadow(
+                    color: blue.withOpacity(.22),
+                    blurRadius: 16,
+                    offset: const Offset(0, 7),
+                  )
+                ],
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('COMPANY FINANCIAL OVERVIEW', style: TextStyle(
-                  color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w800,
-                  letterSpacing: 1.1,
-                )),
-                const SizedBox(height: 10),
-                Text(data['company_name']?.toString() ?? widget.companyName,
-                  style: const TextStyle(color: Colors.white, fontSize: 20,
-                    fontWeight: FontWeight.w800)),
-                const SizedBox(height: 18),
-                Container(
-                  padding: const EdgeInsets.all(13),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(.13),
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: Colors.white.withOpacity(.23)),
-                  ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Closing Balance', style: TextStyle(
-                      color: Colors.white70, fontSize: 12,
-                    )),
-                    const SizedBox(height: 5),
-                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-                      child: Text(loading && report == null ? 'Loading...' : _money(data['closing_balance']),
-                        style: const TextStyle(color: Colors.white, fontSize: 29,
-                          fontWeight: FontWeight.w900))),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('COMPANY FINANCIAL OVERVIEW',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.1,
+                        )),
+                    const SizedBox(height: 10),
+                    Text(data['company_name']?.toString() ?? widget.companyName,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(.13),
+                        borderRadius: BorderRadius.circular(13),
+                        border:
+                            Border.all(color: Colors.white.withOpacity(.23)),
+                      ),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Closing Balance',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                )),
+                            const SizedBox(height: 5),
+                            FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                    loading && report == null
+                                        ? 'Loading...'
+                                        : _money(data['closing_balance']),
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 29,
+                                        fontWeight: FontWeight.w900))),
+                          ]),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      const Icon(Icons.account_balance_rounded,
+                          color: Colors.white, size: 17),
+                      const SizedBox(width: 7),
+                      Text('${data['total_banks'] ?? banks.length} Banks',
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700)),
+                    ]),
                   ]),
-                ),
-                const SizedBox(height: 14),
-                Row(children: [
-                  const Icon(Icons.account_balance_rounded, color: Colors.white, size: 17),
-                  const SizedBox(width: 7),
-                  Text('${data['total_banks'] ?? banks.length} Banks',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                ]),
-              ]),
             ),
             const SizedBox(height: 15),
             Material(
@@ -4913,16 +5114,22 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
                   child: Row(children: [
                     const Icon(Icons.calendar_month_rounded, color: blue),
                     const SizedBox(width: 12),
-                    Expanded(child: Column(
+                    Expanded(
+                        child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Report Period', style: TextStyle(
-                          color: Color(0xFF64748B), fontSize: 11,
-                        )),
+                        const Text('Report Period',
+                            style: TextStyle(
+                              color: Color(0xFF64748B),
+                              fontSize: 11,
+                            )),
                         const SizedBox(height: 3),
-                        Text('${_displayDate(startDate)}  –  ${_displayDate(endDate)}',
-                          style: const TextStyle(fontWeight: FontWeight.w700,
-                            color: navy, fontSize: 13)),
+                        Text(
+                            '${_displayDate(startDate)}  –  ${_displayDate(endDate)}',
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: navy,
+                                fontSize: 13)),
                       ],
                     )),
                     const Icon(Icons.tune_rounded, color: blue),
@@ -4930,55 +5137,75 @@ class _CompanyFinanceReportPageState extends State<CompanyFinanceReportPage> {
                 ),
               ),
             ),
-            if (loading) const Padding(
-              padding: EdgeInsets.symmetric(vertical: 14),
-              child: LinearProgressIndicator(color: blue),
-            ),
-            if (error != null) Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child: _FinanceMessage(message: error!, onRetry: _fetchReport),
-            ),
+            if (loading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 14),
+                child: LinearProgressIndicator(color: blue),
+              ),
+            if (error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: _FinanceMessage(message: error!, onRetry: _fetchReport),
+              ),
             if (report != null) ...[
               const SizedBox(height: 21),
-              const Text('Balance Summary', style: TextStyle(
-                color: navy, fontSize: 18, fontWeight: FontWeight.w800,
-              )),
+              const Text('Balance Summary',
+                  style: TextStyle(
+                    color: navy,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  )),
               const SizedBox(height: 12),
               LayoutBuilder(builder: (context, constraints) {
                 final width = (constraints.maxWidth - 12) / 2;
                 return Wrap(spacing: 12, runSpacing: 12, children: [
-                  SizedBox(width: width, child: _metric('Opening Balance',
-                    data['opening_balance'], Icons.account_balance_wallet_outlined)),
-                  SizedBox(width: width, child: _metric('Credit',
-                    data['credit'], Icons.south_west_rounded,
-                    color: const Color(0xFF15803D))),
-                  SizedBox(width: width, child: _metric('Debit',
-                    data['debit'], Icons.north_east_rounded,
-                    color: const Color(0xFFDC2626))),
-                  SizedBox(width: width, child: _metric('Closing Balance',
-                    data['closing_balance'], Icons.payments_outlined)),
+                  SizedBox(
+                      width: width,
+                      child: _metric('Opening Balance', data['opening_balance'],
+                          Icons.account_balance_wallet_outlined)),
+                  SizedBox(
+                      width: width,
+                      child: _metric(
+                          'Credit', data['credit'], Icons.south_west_rounded,
+                          color: const Color(0xFF15803D))),
+                  SizedBox(
+                      width: width,
+                      child: _metric(
+                          'Debit', data['debit'], Icons.north_east_rounded,
+                          color: const Color(0xFFDC2626))),
+                  SizedBox(
+                      width: width,
+                      child: _metric('Closing Balance', data['closing_balance'],
+                          Icons.payments_outlined)),
                 ]);
               }),
               const SizedBox(height: 25),
               Row(children: [
-                const Expanded(child: Text('Bank-wise Breakdown', style: TextStyle(
-                  color: navy, fontSize: 18, fontWeight: FontWeight.w800,
-                ))),
+                const Expanded(
+                    child: Text('Bank-wise Breakdown',
+                        style: TextStyle(
+                          color: navy,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ))),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEAF2FF),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text('${data['total_banks'] ?? banks.length} banks',
-                    style: const TextStyle(color: blue, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(
+                          color: blue, fontWeight: FontWeight.w800)),
                 ),
               ]),
               const SizedBox(height: 13),
               if (banks.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 30),
-                  child: Center(child: Text('No banks found for this company.')),
+                  child:
+                      Center(child: Text('No banks found for this company.')),
                 ),
               ...banks.map(_bankCard),
             ],
@@ -4997,21 +5224,154 @@ class _FinanceMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Column(children: [
-      const Icon(Icons.error_outline_rounded, color: Color(0xFFDC2626), size: 30),
-      const SizedBox(height: 8),
-      Text(message, textAlign: TextAlign.center),
-      const SizedBox(height: 10),
-      TextButton.icon(
-        onPressed: onRetry,
-        icon: const Icon(Icons.refresh_rounded),
-        label: const Text('Retry'),
-      ),
-    ]),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(children: [
+          const Icon(Icons.error_outline_rounded,
+              color: Color(0xFFDC2626), size: 30),
+          const SizedBox(height: 8),
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 10),
+          TextButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Retry'),
+          ),
+        ]),
+      );
+}
+
+/// Current-month payroll summary for the authenticated dashboard user.
+class _DashboardSalaryCard extends StatefulWidget {
+  const _DashboardSalaryCard({required this.cardBuilder});
+
+  final Widget Function(
+    String title, String value, List<String> lines, VoidCallback onTap,
+  ) cardBuilder;
+
+  @override
+  State<_DashboardSalaryCard> createState() => _DashboardSalaryCardState();
+}
+
+class _DashboardSalaryCardState extends State<_DashboardSalaryCard>
+    with WidgetsBindingObserver {
+  final http.Client _client = http.Client();
+  final NumberFormat _money = NumberFormat.currency(
+    locale: 'en_IN', symbol: '₹', decimalDigits: 2,
   );
+  final NumberFormat _days = NumberFormat('0.##', 'en_IN');
+  Map<String, dynamic>? _salary;
+  bool _loading = true;
+  String? _error;
+  int _request = 0;
+  DateTime _period = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  @override
+  void dispose() {
+    _request++;
+    WidgetsBinding.instance.removeObserver(this);
+    _client.close();
+    super.dispose();
+  }
+
+  String _value(String field, {bool money = false}) {
+    final number = num.tryParse('${_salary?[field] ?? ''}');
+    if (number == null || !number.isFinite) return '—';
+    return money ? _money.format(number) : _days.format(number);
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    final request = ++_request;
+    final now = DateTime.now();
+    setState(() {
+      _period = DateTime(now.year, now.month);
+      _loading = true;
+      _error = null;
+      _salary = null;
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted || request != _request) return;
+      final token = prefs.getString('token')?.trim() ?? '';
+      if (token.isEmpty) throw Exception('Please log in again.');
+      final base = api.toString().replaceFirst(RegExp(r'/+$'), '');
+      final root = base.endsWith('/api') ? base : '$base/api';
+      final response = await _client.get(
+        Uri.parse('$root/staff/my/monthly/salary/').replace(queryParameters: {
+          'month': '${now.month}', 'year': '${now.year}',
+        }),
+        headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+      ).timeout(const Duration(seconds: 30));
+      if (!mounted || request != _request) return;
+      if (response.statusCode == 401) throw Exception('Please log in again.');
+      if (response.statusCode == 403) throw Exception('Salary access restricted.');
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || body is! Map ||
+          body['status'] != 'success' || body['data'] is! List) {
+        throw Exception('Unable to load salary.');
+      }
+      final rows = (body['data'] as List).whereType<Map>().where((row) =>
+        int.tryParse('${row['month']}') == now.month &&
+        int.tryParse('${row['year']}') == now.year).toList();
+      if (rows.length > 1) throw Exception('Multiple records. Open salary details.');
+      setState(() => _salary = rows.isEmpty ? null : Map<String, dynamic>.from(rows.first));
+    } catch (_) {
+      if (mounted && request == _request) {
+        setState(() => _error = 'Unable to load salary. Tap Retry.');
+      }
+    } finally {
+      if (mounted && request == _request) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _openDetails() async {
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => const MyMonthlySalaryPage(),
+    ));
+    if (mounted) await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = 'My Salary • ${DateFormat('MMM yyyy').format(_period)}';
+    if (_loading) {
+      return widget.cardBuilder(title, 'Loading…',
+        ['Fetching current month salary'], () { _openDetails(); });
+    }
+    if (_error != null) {
+      return widget.cardBuilder(title, 'Unavailable',
+        ['Could not load salary', 'Tap card to retry'], () { _load(); });
+    }
+    if (_salary == null) {
+      return widget.cardBuilder(title, 'Not available',
+        ['No salary record this month', 'Tap to view previous months'],
+        () { _openDetails(); });
+    }
+    return widget.cardBuilder(
+      title,
+      _value('final_salary', money: true),
+      [
+        'Deducted: ${_value('total_deductions', money: true)}',
+        'Full / Half days: ${_value('absent')} / ${_value('half_day')}',
+        'Paid leave used: ${_value('paid_leave_used')}',
+      ],
+      () { _openDetails(); },
+    );
+  }
 }

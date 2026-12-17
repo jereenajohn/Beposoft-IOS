@@ -9305,6 +9305,14 @@ _buildDashboardCard(
                     'Purchase request List',
                     'Product Add',
                   ]),
+                       _buildDropdownTile(context, 'International Purchase', [
+                  'Create Purchase',
+                  'Pending Purchases',
+                  'Confirmed Purchases',
+                  'Approved Purchases',
+                  'Rejected Purchases',
+                  
+                ]),
                   _buildDropdownTile(context, 'Expence', [
                     'Add Expence',
                     'Expence List',
@@ -9902,6 +9910,7 @@ _buildDashboardCard(
                     'Customer Complete Report',
                     'Staff Complete Report',
                     'GST Report',
+                    'Rack Wise Product Report',
                     'Product Stock Report',
                     'Order Items Excel Report',
                     'Shipping Address Excel Report',
